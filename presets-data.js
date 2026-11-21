@@ -24,60 +24,35 @@ const PAYPAL = {
   currency: "USD",
 };
 
+// The 8 FILM CURVE presets (Capture One .copreset curve files, from CURVES.zip).
+// Before/after: photos/presets/film-curve-N-before.jpg is an untouched, straight-from-camera
+// JPEG (no edit), and film-curve-N.jpg is the same photo with that preset's exact curve points
+// applied. Replace both with real Capture One exports any time (same file names).
+const PRICE = 14;   // price of one curve — placeholder, change to your real price
+
+const curve = (n, roman, mood, desc) => ({
+  id: `film-curve-${n}`, name: `Film Curve ${roman}`, mood, desc, price: PRICE,
+  photo: `presets/film-curve-${n}-before.jpg`, afterPhoto: `presets/film-curve-${n}.jpg`, look: "", checkoutUrl: "",
+});
+
 const PRESETS = [
-  {
-    id: "digicam-04",
-    name: "Digicam 04",
-    mood: "Cool · punchy · flash",
-    desc: "Modeled on cheap consumer film shot with on-camera flash: cool shadows, bright skin and colors that jump off the page.",
-    price: 14,
-    photo: "ricoh-02.jpg",
-    afterPhoto: "",
-    look: "contrast(1.18) saturate(1.15) hue-rotate(-8deg) brightness(1.04)",
-    checkoutUrl: "",
-  },
-  {
-    id: "concrete",
-    name: "Concrete",
-    mood: "Black & white · high contrast",
-    desc: "A push-processed black and white look: deep blacks, gritty mid-tones and grain that holds up in hard midday light.",
-    price: 14,
-    photo: "fuji-29.jpg",
-    afterPhoto: "",
-    look: "grayscale(1) contrast(1.4) brightness(.95)",
-    checkoutUrl: "",
-  },
-  {
-    id: "last-bus",
-    name: "Last Bus",
-    mood: "Warm · night · tungsten",
-    desc: "Like tungsten film under street lamps: amber highlights, teal shadows and soft grain for pictures made after dark.",
-    price: 14,
-    photo: "fuji-31.jpg",
-    afterPhoto: "",
-    look: "sepia(.35) saturate(1.35) contrast(1.1) hue-rotate(-10deg) brightness(.96)",
-    checkoutUrl: "",
-  },
-  {
-    id: "faded-noon",
-    name: "Faded Noon",
-    mood: "Soft · washed · summer",
-    desc: "Lifted blacks and gentle pastels, like an expired roll or a print left on the dashboard all summer.",
-    price: 14,
-    photo: "fuji-15.jpg",
-    afterPhoto: "",
-    look: "contrast(.85) saturate(.8) brightness(1.1) sepia(.15)",
-    checkoutUrl: "",
-  },
+  curve(1, "I", "Bright · lifted shadows", "Opens up the shadows and lower mids while keeping true blacks and whites. Clean and bright, a light touch for everyday street light."),
+  curve(2, "II", "Faded · warm highlights", "Opens up the shadows and pulls pure white down to a soft cream, with a hint of red in the blacks and warmer highlights. A faded print look that flatters skin."),
+  curve(3, "III", "Matte · neutral", "A neutral matte fade: blacks lifted just off pure black, deeper shadows against brighter mids, and whites rolled down to soft grey. No color shift."),
+  curve(4, "IV", "Matte · cool shadows", "The matte fade of III with cool, teal-leaning shadows and slightly warmer highlights."),
+  curve(5, "V", "Warm · vintage fade", "The most faded curve in the set: compressed highlights and a warm, yellow cast, like an old print from a shoebox."),
+  curve(6, "VI", "Bright · soft", "Brightens the whole frame with soft, lifted shadows and gentle highlights. Airy and low in contrast."),
+  curve(7, "VII", "Bright · warm shadows", "The brightness of VI with warm shadows and a hint of magenta in the highlights."),
+  curve(8, "VIII", "Bright · subtle warmth", "A gentler take on VII: the same bright, soft base with just a little warmth."),
 ];
 
 const BUNDLE = {
   id: "full-set",
   name: "The Full Set",
-  mood: "All four styles",
-  desc: "All four Capture One styles in one download, plus every update I make to them.",
-  price: 35,
-  was: 56,
+  mood: "All eight curves",
+  desc: "All eight Film Curves in one download, plus every update I make to them.",
+  price: 35,                       // placeholder, change to your real price
+  was: PRESETS.length * PRICE,
   photo: "fuji-29.jpg",
   checkoutUrl: "",
 };

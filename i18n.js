@@ -20,49 +20,57 @@ const HE = {
     "להדפסים, הזמנות עבודה, או סתם לדבר על מצלמות.",
 
   // ---------- Presets: intro ----------
-  'Film-inspired styles for <strong>Capture One</strong>, built to bring the mood of a real roll of film to digital street photos.':
-    'סגנונות בהשראת פילם ל-<strong>Capture One</strong>, שנבנו כדי להביא את האווירה של פילם אמיתי לצילומי רחוב דיגיטליים.',
+  'Film-inspired curves for <strong>Capture One</strong>, built to bring the mood of a real roll of film to digital street photos.':
+    'עקומות בהשראת פילם ל-<strong>Capture One</strong>, שנבנו כדי להביא את האווירה של פילם אמיתי לצילומי רחוב דיגיטליים.',
   "Drag across any picture to compare before and after.":
     "גררו על כל תמונה כדי להשוות לפני ואחרי.",
 
   // ---------- Presets: built to feel like film ----------
   "Digital files are clean, sharp and a little cold. Film isn't. It rolls off highlights softly, shifts colors in the shadows and adds grain that makes a frame feel like a moment instead of a file.":
     "קבצים דיגיטליים הם נקיים, חדים וקצת קרים. פילם לא. הוא מרכך את האזורים הבהירים, מזיז את הצבעים בצללים ומוסיף גרעיניות שגורמת לפריים להרגיש כמו רגע ולא כמו קובץ.",
-  "I built these styles to chase that feeling on my own photos from the street. Each one starts from how a type of film reacts to light, then gets tuned on hundreds of real frames, in harsh sun, at night and under flash, so it holds up outside the perfect example.":
-    "בניתי את הסגנונות האלה כדי להשיג את התחושה הזאת בתמונות הרחוב שלי. כל אחד מתחיל מהאופן שבו סוג מסוים של פילם מגיב לאור, ואז מכוונן על מאות פריימים אמיתיים, בשמש קשה, בלילה ועם פלאש, כדי שיעבוד גם מחוץ לדוגמה המושלמת.",
+  "I built these curves on my own street photos, chasing the soft highlights, lifted blacks and gentle color shifts of film. They're tone curves only, so they sit on top of your own white balance, color and grain.":
+    "בניתי את העקומות האלה על תמונות הרחוב שלי, כדי להשיג את האזורים הבהירים הרכים, השחורים המורמים ושינויי הצבע העדינים של פילם. אלה עקומות טון בלבד, כך שהן יושבות מעל איזון הלבן, הצבע והגרעיניות שלכם.",
   "Soft highlight roll-off and film-style curves, no crushed whites.":
     "מעבר רך באזורים הבהירים ועקומות בסגנון פילם, בלי לבנים שרופים.",
-  "Shadow and highlight tints that give each style its mood.":
-    "גוונים בצללים ובאזורים הבהירים שנותנים לכל סגנון את האווירה שלו.",
-  "Fine, even grain that reads as film, not noise.":
-    "גרעיניות עדינה ואחידה שנראית כמו פילם, לא כמו רעש.",
-  "Kept natural, because street photos are mostly about people.":
-    "נשאר טבעי, כי צילומי רחוב הם בעיקר על אנשים.",
+  "Shadow and highlight tints that give each curve its mood.":
+    "גוונים בצללים ובאזורים הבהירים שנותנים לכל עקומה את האווירה שלה.",
 
-  // ---------- Presets: the four styles ----------
-  "Modeled on cheap consumer film shot with on-camera flash: cool shadows, bright skin and colors that jump off the page.":
-    "בהשראת פילם זול שצולם עם פלאש מובנה: צללים קרירים, עור בהיר וצבעים שקופצים מהמסך.",
-  "A push-processed black and white look: deep blacks, gritty mid-tones and grain that holds up in hard midday light.":
-    "לוק שחור-לבן בפיתוח דחוף: שחורים עמוקים, טונים בינוניים מחוספסים וגרעיניות שמחזיקה גם באור צהריים קשה.",
-  "Like tungsten film under street lamps: amber highlights, teal shadows and soft grain for pictures made after dark.":
-    "כמו פילם טונגסטן מתחת לפנסי רחוב: אזורים בהירים בגוון ענבר, צללים בטורקיז וגרעיניות רכה לתמונות שצולמו אחרי החשכה.",
-  "Lifted blacks and gentle pastels, like an expired roll or a print left on the dashboard all summer.":
-    "שחורים מורמים ופסטלים עדינים, כמו פילם שפג תוקפו או הדפסה שנשכחה על הדשבורד כל הקיץ.",
+  // ---------- Presets: the eight Film Curves ----------
+  "Opens up the shadows and lower mids while keeping true blacks and whites. Clean and bright, a light touch for everyday street light.":
+    "פותחת את הצללים והטונים הנמוכים ושומרת על שחור ולבן אמיתיים. נקייה ובהירה, נגיעה עדינה לאור רחוב יומיומי.",
+  "Opens up the shadows and pulls pure white down to a soft cream, with a hint of red in the blacks and warmer highlights. A faded print look that flatters skin.":
+    "פותחת את הצללים ומורידה את הלבן הטהור לקרם רך, עם נגיעה של אדום בשחורים ואזורים בהירים חמים יותר. לוק של הדפסה דהויה שמחמיא לעור.",
+  "A neutral matte fade: blacks lifted just off pure black, deeper shadows against brighter mids, and whites rolled down to soft grey. No color shift.":
+    "דהייה מאט ניטרלית: שחורים שמורמים מעט מעל שחור מלא, צללים עמוקים יותר מול טונים אמצעיים בהירים, ולבנים שיורדים לאפור רך. בלי שינוי בצבע.",
+  "The matte fade of III with cool, teal-leaning shadows and slightly warmer highlights.":
+    "הדהייה המאט של III, עם צללים קרירים שנוטים לטורקיז ואזורים בהירים קצת חמים יותר.",
+  "The most faded curve in the set: compressed highlights and a warm, yellow cast, like an old print from a shoebox.":
+    "העקומה הכי דהויה בסט: אזורים בהירים דחוסים וגוון צהבהב וחם, כמו הדפסה ישנה מקופסת נעליים.",
+  "Brightens the whole frame with soft, lifted shadows and gentle highlights. Airy and low in contrast.":
+    "מבהירה את כל הפריים עם צללים רכים ומורמים ואזורים בהירים עדינים. אוורירית ועם קונטרסט נמוך.",
+  "The brightness of VI with warm shadows and a hint of magenta in the highlights.":
+    "הבהירות של VI, עם צללים חמים ונגיעה של מג'נטה באזורים הבהירים.",
+  "A gentler take on VII: the same bright, soft base with just a little warmth.":
+    "גרסה עדינה יותר של VII: אותו בסיס בהיר ורך, עם קצת חום.",
+  "Curves only, so they layer on top of your own edits and styles.":
+    "עקומות בלבד, כך שהן מתווספות מעל העריכות והסגנונות שלכם.",
+  "One click in the Curve tool, easy to dial back or tweak.":
+    "לחיצה אחת בכלי ה-Curve, וקל להחליש או לכוונן.",
 
   // ---------- Presets: the full set & install ----------
-  "All four styles in one download, plus every update I make to them.":
-    "כל ארבעת הסגנונות בהורדה אחת, כולל כל עדכון עתידי שלהם.",
-  "<h3>Download</h3><p>After payment the .costyle files arrive in your email.</p>":
-    "<h3>הורדה</h3><p>אחרי התשלום קבצי ה-costyle מגיעים למייל שלכם.</p>",
+  "All eight curves in one download, plus every update I make to them.":
+    "כל שמונה העקומות בהורדה אחת, כולל כל עדכון עתידי שלהן.",
+  "<h3>Download</h3><p>After payment the .copreset files arrive in your email.</p>":
+    "<h3>הורדה</h3><p>אחרי התשלום קבצי ה-copreset מגיעים למייל שלכם.</p>",
   "<h3>Import</h3><p>In Capture One open <em>Adjustments → Styles → Import</em> and choose the files.</p>":
     '<h3>ייבוא</h3><p>ב-Capture One פותחים את <em dir="ltr">Adjustments → Styles → Import</em> ובוחרים את הקבצים.</p>',
-  "<h3>Apply</h3><p>Click a style, then fine-tune exposure and white balance for your photo.</p>":
-    "<h3>החלה</h3><p>לוחצים על סגנון, ומכווננים חשיפה ואיזון לבן לפי התמונה.</p>",
+  "<h3>Apply</h3><p>Pick a curve from the Curve tool's presets, then fine-tune exposure and white balance for your photo.</p>":
+    "<h3>החלה</h3><p>בוחרים עקומה מהפריסטים של כלי ה-Curve, ומכווננים חשיפה ואיזון לבן לפי התמונה.</p>",
 
   // ---------- Presets: FAQ ----------
   "Which software do they work with?": "עם איזו תוכנה הם עובדים?",
-  "Capture One (Pro, Pro subscription and the iPad app). Styles come as .costyle files. They don't work in Lightroom.":
-    "Capture One (גרסת Pro, מנוי Pro ואפליקציית ה-iPad). הסגנונות מגיעים כקבצי costyle. הם לא עובדים ב-Lightroom.",
+  "Capture One (Pro, Pro subscription and the iPad app). They come as .copreset curve files. They don't work in Lightroom.":
+    "Capture One (גרסת Pro, מנוי Pro ואפליקציית ה-iPad). הם מגיעים כקבצי עקומה מסוג copreset. הם לא עובדים ב-Lightroom.",
   "Will my photos look exactly like these?": "התמונות שלי ייראו בדיוק ככה?",
   "Close, but light and camera change everything. Expect to nudge exposure and white balance after applying. That's normal with any film look.":
     "קרוב, אבל האור והמצלמה משנים הכל. סביר שתצטרכו לכוונן קצת חשיפה ואיזון לבן אחרי ההחלה. זה רגיל בכל לוק של פילם.",

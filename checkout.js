@@ -45,10 +45,10 @@ function render() {
   const singles = files.filter(i => i.id !== BUNDLE.id);
   const up = document.getElementById("upsell");
   up.hidden = singles.length < 2;
-  up.innerHTML = `<span>${T("Get all {n} styles for {price} instead", { n: PRESETS.length, price: money(BUNDLE.price) })}</span><span>${T("Switch →")}</span>`;
+  up.innerHTML = `<span>${T("Get all {n} curves for {price} instead", { n: PRESETS.length, price: money(BUNDLE.price) })}</span><span>${T("Switch →")}</span>`;
 
   const inc = [];
-  if (files.length) inc.push(T("Capture One style files (.costyle)"), T("Sent to your PayPal email within a few hours"), T("Free updates to the styles you buy"), T("Install guide"));
+  if (files.length) inc.push(T("Capture One curve files (.copreset)"), T("Sent to your PayPal email within a few hours"), T("Free updates to the curves you buy"), T("Install guide"));
   if (cams.length) inc.push(cams.length === 1 ? T("A tested camera, cleaned and ready to shoot") : T("{n} tested cameras, cleaned and ready to shoot", { n: cams.length }), T("Shipping confirmed with you by email"));
   document.getElementById("included").innerHTML = inc.map(t => `<li>${t}</li>`).join("");
 
@@ -83,7 +83,7 @@ function order() {
   return { items, cams, files, kind: cams && files ? "mixed" : cams ? "cameras" : "presets" };
 }
 const lineName = it => it.kind === "camera" ? `DIGICAM — ${it.name}`
-  : `${it.name} — Capture One style${it.id === BUNDLE.id ? "s" : ""}`;
+  : `${it.name} — Capture One curve${it.id === BUNDLE.id ? "s" : ""}`;
 
 function shake() {
   const label = terms.closest("label");

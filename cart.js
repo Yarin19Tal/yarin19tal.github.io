@@ -13,7 +13,7 @@ const Cart = (() => {
   function find(id) {
     const p = typeof findProduct === "function" ? findProduct(id) : null;
     if (p) return { id: p.id, kind: "preset", name: T(p.name), price: p.price, was: p.was,
-      sub: p.id === BUNDLE.id ? T("All {n} Capture One styles", { n: PRESETS.length }) : T("Capture One style"), photo: p.photo };
+      sub: p.id === BUNDLE.id ? T("All {n} Film Curves", { n: PRESETS.length }) : T("Capture One curve"), photo: p.afterPhoto || p.photo };
     const c = typeof cameras !== "undefined" ? cameras.find(c => c.id === id) : null;
     if (c && !c.sold && c.price && typeof CAMERAS_IN_BAG !== "undefined" && CAMERAS_IN_BAG) return { id: c.id, kind: "camera", name: c.name, price: c.price, sub: `DIGICAM · ${c.spec}`, cam: c };
     return null;
@@ -46,7 +46,7 @@ const Cart = (() => {
       if (id === BUNDLE.id) {
         const before = ids.length;
         ids = ids.filter(x => !PRESETS.some(p => p.id === x));      // the set already includes them
-        if (ids.length < before) note = T("Your single styles were swapped for {set}, which includes them.", { set: BUNDLE.name });
+        if (ids.length < before) note = T("Your single curves were swapped for {set}, which includes them.", { set: BUNDLE.name });
       }
       ids.push(id);
       save();

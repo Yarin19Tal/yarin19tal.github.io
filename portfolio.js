@@ -3,7 +3,8 @@
 //  Full-size files live in photos/, small previews in photos/thumbs/.
 //  The list below sets the order on the page — move lines to reorder.
 //  `place` shows under each photo (leave "" to show nothing).
-//  `series`: "fuji" | "ricoh" | "bw"  (used by the filter buttons)
+//  `series`: "fuji" | "ricoh" | "bw" | "other"  (used by the filter buttons)
+//  `camera`: optional, overrides the camera name (for photos from other cameras)
 //  The big opening photo is photos/hero.jpg.
 // ─────────────────────────────────────────────────────────────
 const HERO_CAPTION = "Italy · Fuji X100V";   // Hebrew version is in i18n.js
@@ -13,48 +14,75 @@ const CAMERAS = { fuji: "Fuji X100V", ricoh: "Ricoh GR", bw: "Ricoh GR" };
 const photos = [
   { file: "fuji-29.jpg", w: 1776, h: 1184, series: "fuji", place: "Naples, Italy" },
   { file: "fuji-07.jpg", w: 724, h: 1086, series: "fuji", place: "Ko Phangan, Thailand" },
+  { file: "fuji-39.jpg", w: 2000, h: 1333, series: "fuji", place: "" },
   { file: "fuji-13.jpg", w: 1086, h: 724, series: "fuji", place: "Ko Phangan, Thailand" },
-  { file: "ricoh-01.jpg", w: 1180, h: 665, series: "ricoh", place: "Israel" },
+  { file: "ricoh-01.jpg", w: 1180, h: 665, series: "ricoh", place: "Tel Aviv, Israel" },
+  { file: "fuji-47.jpg", w: 2000, h: 1333, series: "fuji", place: "Ko Phangan, Thailand" },
   { file: "fuji-34.jpg", w: 2000, h: 1333, series: "fuji", place: "" },
   { file: "fuji-24.jpg", w: 1776, h: 1184, series: "fuji", place: "Ko Phangan, Thailand" },
+  { file: "fuji-57.jpg", w: 1333, h: 2000, series: "fuji", place: "Bangkok, Thailand" },
   { file: "fuji-28.jpg", w: 1184, h: 1776, series: "fuji", place: "Naples, Italy" },
   { file: "fuji-35.jpg", w: 1086, h: 724, series: "fuji", place: "" },
+  { file: "fuji-40.jpg", w: 2000, h: 1333, series: "fuji", place: "Tel Aviv, Israel" },
   { file: "fuji-03.jpg", w: 1086, h: 724, series: "fuji", place: "Italy" },
-  { file: "ricoh-bw-02.jpg", w: 1325, h: 2000, series: "bw", place: "Israel" },
+  { file: "ricoh-bw-02.jpg", w: 1325, h: 2000, series: "bw", place: "Tel Aviv, Israel" },
+  { file: "fuji-48.jpg", w: 2000, h: 1333, series: "fuji", place: "Ko Phangan, Thailand" },
   { file: "fuji-27.jpg", w: 1776, h: 1184, series: "fuji", place: "Ko Phangan, Thailand" },
   { file: "fuji-15.jpg", w: 1086, h: 724, series: "fuji", place: "Italy" },
+  { file: "fuji-58.jpg", w: 2000, h: 1333, series: "fuji", place: "Bangkok, Thailand" },
   { file: "fuji-33.jpg", w: 1184, h: 1776, series: "fuji", place: "Naples, Italy" },
   { file: "fuji-22.jpg", w: 1776, h: 1184, series: "fuji", place: "Ko Phangan, Thailand" },
+  { file: "fuji-41.jpg", w: 2000, h: 1333, series: "fuji", place: "Tel Aviv, Israel" },
   { file: "fuji-25.jpg", w: 1184, h: 1776, series: "fuji", place: "Ko Phangan, Thailand" },
-  { file: "ricoh-03.jpg", w: 1180, h: 665, series: "ricoh", place: "Israel" },
+  { file: "ricoh-03.jpg", w: 1180, h: 665, series: "ricoh", place: "Tel Aviv, Israel" },
+  { file: "fuji-49.jpg", w: 2000, h: 1333, series: "fuji", place: "Ko Phangan, Thailand" },
   { file: "fuji-31.jpg", w: 1184, h: 1776, series: "fuji", place: "Naples, Italy" },
   { file: "fuji-17.jpg", w: 1086, h: 724, series: "fuji", place: "" },
+  { file: "fuji-59.jpg", w: 1333, h: 2000, series: "fuji", place: "Bangkok, Thailand" },
   { file: "fuji-09.jpg", w: 724, h: 1086, series: "fuji", place: "Ko Phangan, Thailand" },
   { file: "fuji-04.jpg", w: 724, h: 1086, series: "fuji", place: "Italy" },
+  { file: "fuji-42.jpg", w: 2000, h: 1333, series: "fuji", place: "" },
   { file: "fuji-30.jpg", w: 1776, h: 1184, series: "fuji", place: "Naples, Italy" },
   { file: "fuji-23.jpg", w: 1776, h: 1184, series: "fuji", place: "Ko Phangan, Thailand" },
-  { file: "ricoh-02.jpg", w: 1182, h: 666, series: "ricoh", place: "Israel" },
+  { file: "fuji-50.jpg", w: 1333, h: 2000, series: "fuji", place: "Ko Phangan, Thailand" },
+  { file: "ricoh-02.jpg", w: 1182, h: 666, series: "ricoh", place: "Tel Aviv, Israel" },
   { file: "fuji-37.jpg", w: 1086, h: 724, series: "fuji", place: "Italy" },
+  { file: "fuji-60.jpg", w: 2000, h: 1333, series: "fuji", place: "Bangkok, Thailand" },
   { file: "fuji-16.jpg", w: 724, h: 1086, series: "fuji", place: "Ko Phangan, Thailand" },
   { file: "fuji-38.jpg", w: 724, h: 1086, series: "fuji", place: "Italy" },
+  { file: "fuji-43.jpg", w: 2000, h: 1333, series: "fuji", place: "" },
   { file: "fuji-32.jpg", w: 1184, h: 1776, series: "fuji", place: "Naples, Italy" },
   { file: "fuji-26.jpg", w: 1184, h: 1776, series: "fuji", place: "Ko Phangan, Thailand" },
-  { file: "ricoh-bw-01.jpg", w: 2000, h: 1325, series: "bw", place: "Israel" },
+  { file: "fuji-51.jpg", w: 2000, h: 1333, series: "fuji", place: "Ko Phangan, Thailand" },
+  { file: "ricoh-bw-01.jpg", w: 2000, h: 1325, series: "bw", place: "Tel Aviv, Israel" },
   { file: "fuji-12.jpg", w: 1086, h: 724, series: "fuji", place: "Portofino, Italy" },
+  { file: "fuji-61.jpg", w: 1333, h: 2000, series: "fuji", place: "Bangkok, Thailand" },
   { file: "fuji-21.jpg", w: 1178, h: 785, series: "fuji", place: "Ko Phangan, Thailand" },
   { file: "fuji-10.jpg", w: 1086, h: 724, series: "fuji", place: "" },
+  { file: "fuji-44.jpg", w: 2000, h: 1333, series: "fuji", place: "Tel Aviv, Israel" },
   { file: "fuji-19.jpg", w: 1086, h: 724, series: "fuji", place: "Portofino, Italy" },
   { file: "fuji-36.jpg", w: 1086, h: 724, series: "fuji", place: "Italy" },
-  { file: "ricoh-04.jpg", w: 1180, h: 665, series: "ricoh", place: "Israel" },
+  { file: "fuji-52.jpg", w: 2000, h: 1333, series: "fuji", place: "Ko Phangan, Thailand" },
+  { file: "ricoh-04.jpg", w: 1180, h: 665, series: "ricoh", place: "Tel Aviv, Israel" },
   { file: "fuji-18.jpg", w: 724, h: 1086, series: "fuji", place: "Italy" },
-  { file: "fuji-08.jpg", w: 1086, h: 724, series: "fuji", place: "" },
-  { file: "ricoh-bw-03.jpg", w: 2000, h: 1325, series: "bw", place: "Israel" },
+  { file: "fuji-62.jpg", w: 2000, h: 1333, series: "fuji", place: "Bangkok, Thailand" },
+  { file: "ricoh-bw-03.jpg", w: 2000, h: 1325, series: "bw", place: "Tel Aviv, Israel" },
   { file: "fuji-06.jpg", w: 1086, h: 724, series: "fuji", place: "" },
+  { file: "xe2-01.jpg", w: 1333, h: 2000, series: "other", place: "", camera: "Fuji X-E2" },
   { file: "fuji-02.jpg", w: 724, h: 1086, series: "fuji", place: "Italy" },
+  { file: "fuji-53.jpg", w: 2000, h: 1333, series: "fuji", place: "Ko Phangan, Thailand" },
   { file: "fuji-11.jpg", w: 724, h: 1086, series: "fuji", place: "Italy" },
   { file: "fuji-05.jpg", w: 724, h: 1086, series: "fuji", place: "Italy" },
+  { file: "fuji-63.jpg", w: 2000, h: 1333, series: "fuji", place: "Bangkok, Thailand" },
   { file: "fuji-14.jpg", w: 1466, h: 977, series: "fuji", place: "Italy" },
   { file: "fuji-01.jpg", w: 724, h: 1086, series: "fuji", place: "Italy" },
+  { file: "fuji-45.jpg", w: 2000, h: 1333, series: "fuji", place: "" },
+  { file: "fuji-54.jpg", w: 2000, h: 1333, series: "fuji", place: "Ko Phangan, Thailand" },
+  { file: "fuji-64.jpg", w: 1333, h: 2000, series: "fuji", place: "Bangkok, Thailand" },
+  { file: "xt30-01.jpg", w: 2000, h: 1333, series: "other", place: "", camera: "Fuji X-T30" },
+  { file: "fuji-55.jpg", w: 2000, h: 1333, series: "fuji", place: "Ko Phangan, Thailand" },
+  { file: "fuji-46.jpg", w: 2000, h: 1333, series: "fuji", place: "Tel Aviv, Israel" },
+  { file: "fuji-56.jpg", w: 1333, h: 2000, series: "fuji", place: "Ko Phangan, Thailand" },
 ];
 
 // ---------- Hero ----------
@@ -69,6 +97,7 @@ document.getElementById("heroCaption").textContent = T(HERO_CAPTION);
 const gallery = document.getElementById("gallery");
 const countEl = document.getElementById("workCount");
 const label = p => T(p.place || "Untitled");
+const cam = p => p.camera || CAMERAS[p.series];
 let filter = "all";
 
 const figures = photos.map((p, i) => {
@@ -78,13 +107,14 @@ const figures = photos.map((p, i) => {
   fig.dataset.i = i;
   fig.innerHTML = `
     <div class="shot__frame" style="aspect-ratio:${p.w} / ${p.h}">
-      <img src="photos/thumbs/${p.file}" alt="${label(p)}, ${CAMERAS[p.series]}" loading="lazy" width="${p.w}" height="${p.h}">
+      <img src="photos/thumbs/${p.file}" alt="${label(p)}, ${cam(p)}" loading="lazy" width="${p.w}" height="${p.h}">
     </div>
-    <figcaption><span>${label(p)}</span><span>${CAMERAS[p.series]}${p.series === "bw" ? T(" · B&W") : ""}</span></figcaption>`;
+    <figcaption><span>${label(p)}</span><span>${cam(p)}${p.series === "bw" ? T(" · B&W") : ""}</span></figcaption>`;
   return fig;
 });
 
-const visible = () => photos.map((p, i) => i).filter(i => filter === "all" || photos[i].series === filter);
+// "Ricoh GR" also shows the black & white frames, since they're shot on the Ricoh too
+const visible = () => photos.map((p, i) => i).filter(i => filter === "all" || photos[i].series === filter || (filter === "ricoh" && photos[i].series === "bw"));
 
 function layout() {
   const w = gallery.clientWidth;
@@ -121,6 +151,10 @@ document.querySelectorAll(".work__filters button").forEach(btn => {
     layout();
   });
 });
+// index.html?camera=fuji opens the gallery already filtered (used by the Gear page)
+const startFilter = new URLSearchParams(location.search).get("camera");
+const startBtn = startFilter && document.querySelector(`.work__filters button[data-filter="${CSS.escape(startFilter)}"]`);
+if (startBtn) startBtn.click();
 
 // ---------- Lightbox (loads the full-size photo) ----------
 const box = document.getElementById("lightbox");
@@ -136,8 +170,8 @@ function open(i) {
   const full = new Image();
   full.onload = () => { if (current === i) boxImg.src = full.src; };
   full.src = `photos/${p.file}`;                    // sharp
-  boxImg.alt = `${label(p)}, ${CAMERAS[p.series]}`;
-  boxCap.textContent = `${label(p)} · ${CAMERAS[p.series]}`;
+  boxImg.alt = `${label(p)}, ${cam(p)}`;
+  boxCap.textContent = `${label(p)} · ${cam(p)}`;
   if (box.hidden) { lastFocus = document.activeElement; box.hidden = false; document.body.style.overflow = "hidden"; }
   box.querySelector(".lightbox__close").focus();
 }

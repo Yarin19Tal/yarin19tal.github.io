@@ -5,3 +5,6 @@ PAYMENTS-SETUP.md
 PAYPAL-SETUP.md
 .claude/
 .DS_Store
+
+# Paid preset files — never upload these
+/presets/
