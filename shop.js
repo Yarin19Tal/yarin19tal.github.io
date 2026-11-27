@@ -62,3 +62,11 @@ document.getElementById("contactForm").addEventListener("submit", e => {
   e.target.reset();
   document.getElementById("formOk").hidden = false;
 });
+
+// The DIGICAM logo in the top bar: glide back to the top of the page.
+// (#top is the sticky bar itself, so a plain anchor jump doesn't move the page.)
+document.querySelector(".topbar__mark").addEventListener("click", e => {
+  e.preventDefault();
+  history.replaceState(null, "", location.pathname);
+  scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+});

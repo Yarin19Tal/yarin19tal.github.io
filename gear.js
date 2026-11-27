@@ -15,7 +15,7 @@ const GEAR = [
     specs: "26 MP APS-C · fixed 23mm f/2 (35mm equivalent)",
     note: "My main camera. Most of the color photos on this site, from Naples to Ko Phangan, were made with it.",
     photo: "fuji-29.jpg",
-    link: { text: "See the X100V photos →", href: "index.html?camera=fuji#work" },
+    link: { text: "See the photos →", href: "index.html#work" },
   },
   {
     kind: "Camera",
@@ -23,7 +23,7 @@ const GEAR = [
     specs: "APS-C · fixed 28mm-equivalent lens",
     note: "The one that's always in my pocket. The Israel series and the black & white frames are shot on it.",
     photo: "ricoh-bw-02.jpg",
-    link: { text: "See the Ricoh GR photos →", href: "index.html?camera=ricoh#work" },
+    link: { text: "See the photos →", href: "index.html#work" },
   },
   {
     kind: "Software",

@@ -3,7 +3,9 @@
 //  Full-size files live in photos/, small previews in photos/thumbs/.
 //  The list below sets the order on the page — move lines to reorder.
 //  `place` shows under each photo (leave "" to show nothing).
-//  `series`: "fuji" | "ricoh" | "bw" | "other"  (used by the filter buttons)
+//  `category`: "street" | "fashion" | "events"  (the buttons above the gallery;
+//              leave it out and the photo goes under Street)
+//  `series`: "fuji" | "ricoh" | "bw" | "other"  (sets the camera name in the caption)
 //  `camera`: optional, overrides the camera name (for photos from other cameras)
 //  The big opening photo is photos/hero.jpg.
 // ─────────────────────────────────────────────────────────────
@@ -83,6 +85,21 @@ const photos = [
   { file: "fuji-55.jpg", w: 2000, h: 1333, series: "fuji", place: "Ko Phangan, Thailand" },
   { file: "fuji-46.jpg", w: 2000, h: 1333, series: "fuji", place: "Tel Aviv, Israel" },
   { file: "fuji-56.jpg", w: 1333, h: 2000, series: "fuji", place: "Ko Phangan, Thailand" },
+  // ---------- Fashion ----------
+  { file: "fashion-01.jpg", w: 1333, h: 2000, category: "fashion", series: "other", place: "", camera: "Fuji X-T20" },
+  { file: "fashion-02.jpg", w: 2000, h: 1333, category: "fashion", series: "other", place: "", camera: "Fuji X-T20" },
+  { file: "fashion-03.jpg", w: 2000, h: 1334, category: "fashion", series: "other", place: "", camera: "Fuji X-T20" },
+  { file: "fashion-04.jpg", w: 1333, h: 2000, category: "fashion", series: "other", place: "", camera: "Fuji X-T20" },
+  { file: "fashion-05.jpg", w: 1333, h: 2000, category: "fashion", series: "other", place: "", camera: "Fuji X-T20" },
+  { file: "fashion-06.jpg", w: 1333, h: 2000, category: "fashion", series: "other", place: "", camera: "Fuji X-T20" },
+  { file: "fashion-crop-01.jpg", w: 1600, h: 2000, category: "fashion", series: "other", place: "", camera: "Fuji X-T20" },
+  { file: "fashion-07.jpg", w: 1333, h: 2000, category: "fashion", series: "other", place: "", camera: "Fuji X-T20" },
+  { file: "fashion-08.jpg", w: 1333, h: 2000, category: "fashion", series: "other", place: "", camera: "Fuji X-T20" },
+  { file: "fashion-09.jpg", w: 1333, h: 2000, category: "fashion", series: "other", place: "", camera: "Fuji X-T20" },
+  { file: "fashion-11.jpg", w: 1333, h: 2000, category: "fashion", series: "fuji", place: "" },
+  { file: "fashion-12.jpg", w: 1333, h: 2000, category: "fashion", series: "fuji", place: "" },
+  { file: "fashion-13.jpg", w: 1333, h: 2000, category: "fashion", series: "fuji", place: "" },
+  { file: "fashion-crop-02.jpg", w: 1600, h: 2000, category: "fashion", series: "fuji", place: "" },
 ];
 
 // ---------- Hero ----------
@@ -96,9 +113,9 @@ document.getElementById("heroCaption").textContent = T(HERO_CAPTION);
 // ---------- Gallery (masonry that keeps reading order left → right) ----------
 const gallery = document.getElementById("gallery");
 const countEl = document.getElementById("workCount");
-const label = p => T(p.place || "Untitled");
+const label = p => p.place ? T(p.place) : (p.category && p.category !== "street" ? "" : T("Untitled"));
 const cam = p => p.camera || CAMERAS[p.series];
-let filter = "all";
+let filter = "street";
 
 const figures = photos.map((p, i) => {
   const fig = document.createElement("figure");
@@ -113,8 +130,7 @@ const figures = photos.map((p, i) => {
   return fig;
 });
 
-// "Ricoh GR" also shows the black & white frames, since they're shot on the Ricoh too
-const visible = () => photos.map((p, i) => i).filter(i => filter === "all" || photos[i].series === filter || (filter === "ricoh" && photos[i].series === "bw"));
+const visible = () => photos.map((p, i) => i).filter(i => (photos[i].category || "street") === filter);
 
 function layout() {
   const w = gallery.clientWidth;
@@ -131,6 +147,12 @@ function layout() {
   }
   gallery.replaceChildren(...cols.map(c => c.el));
   const v = visible().length;
+  if (!v) {
+    const empty = document.createElement("p");
+    empty.className = "gallery__empty";
+    empty.textContent = T("Coming soon.");
+    gallery.replaceChildren(empty);
+  }
   countEl.textContent = v === 1 ? T("1 photograph") : T("{n} photographs", { n: v });
 }
 
@@ -147,12 +169,13 @@ layout();
 document.querySelectorAll(".work__filters button").forEach(btn => {
   btn.addEventListener("click", () => {
     filter = btn.dataset.filter;
+    document.getElementById("workTitle").textContent = btn.textContent;
     document.querySelectorAll(".work__filters button").forEach(b => b.setAttribute("aria-pressed", b === btn));
     layout();
   });
 });
-// index.html?camera=fuji opens the gallery already filtered (used by the Gear page)
-const startFilter = new URLSearchParams(location.search).get("camera");
+// index.html?category=fashion opens the gallery on that category
+const startFilter = new URLSearchParams(location.search).get("category");
 const startBtn = startFilter && document.querySelector(`.work__filters button[data-filter="${CSS.escape(startFilter)}"]`);
 if (startBtn) startBtn.click();
 
