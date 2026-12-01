@@ -14,7 +14,7 @@ const GEAR = [
     name: "Fujifilm X100V",
     specs: "26 MP APS-C · fixed 23mm f/2 (35mm equivalent)",
     note: "My main camera. Most of the color photos on this site, from Naples to Ko Phangan, were made with it.",
-    photo: "fuji-29.jpg",
+    photo: "fuji-08.jpg",
     link: { text: "See the photos →", href: "index.html#work" },
   },
   {
