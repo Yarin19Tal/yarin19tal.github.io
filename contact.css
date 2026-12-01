@@ -17,7 +17,7 @@
   margin: 0 0 10px;
   font-family: var(--mono); font-size: 14px; letter-spacing: .02em; text-transform: uppercase;
 }
-.contact-page__intro a { text-decoration: none; }
+.contact-page__intro a { text-decoration: none; font-weight: 700; color: var(--red); }
 .contact-page__intro a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .dash { margin: 4px 0 14px !important; }
 
@@ -30,7 +30,8 @@
 }
 .cform legend { margin-bottom: 14px; }
 .cform label > span { margin-bottom: 8px; }
-.cform em { font-style: normal; color: var(--mute); }
+.cform legend, .cform label > span { font-weight: 700; }
+.cform em { font-style: normal; font-weight: 400; color: var(--mute); }
 .cform__name { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
 .cform__name legend { grid-column: 1 / -1; }
 
@@ -63,4 +64,10 @@
 @media (max-width: 560px) {
   .cform__name { grid-template-columns: 1fr; gap: 26px; }
   .cform__name legend { margin-bottom: 0; }
+}
+
+/* Visually hidden, still read by screen readers */
+.cform legend.sr-only {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
 }

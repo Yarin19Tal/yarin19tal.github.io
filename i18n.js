@@ -69,17 +69,14 @@ const HE = {
 
   // ---------- Presets: FAQ ----------
   "Which software do they work with?": "עם איזו תוכנה הם עובדים?",
-  "Capture One (Pro, Pro subscription and the iPad app). They come as .copreset curve files. They don't work in Lightroom.":
-    "Capture One (גרסת Pro, מנוי Pro ואפליקציית ה-iPad). הם מגיעים כקבצי עקומה מסוג copreset. הם לא עובדים ב-Lightroom.",
+  "Capture One only, as .copreset curve files. Lightroom versions are coming in the future.":
+    "רק Capture One, כקבצי עקומה מסוג copreset. בעתיד יגיעו גם גרסאות ל-Lightroom.",
   "Will my photos look exactly like these?": "התמונות שלי ייראו בדיוק ככה?",
   "Close, but light and camera change everything. Expect to nudge exposure and white balance after applying. That's normal with any film look.":
     "קרוב, אבל האור והמצלמה משנים הכל. סביר שתצטרכו לכוונן קצת חשיפה ואיזון לבן אחרי ההחלה. זה רגיל בכל לוק של פילם.",
   "RAW or JPEG?": "RAW או JPEG?",
-  "Both work. You'll get the most out of them on RAW files, but they're tested on JPEGs too.":
-    "שניהם עובדים. הכי טוב על קבצי RAW, אבל הם נבדקו גם על JPEG.",
-  "Which cameras were they made on?": "על אילו מצלמות הם נבנו?",
-  "Mainly the Fuji X100V and Ricoh GR, the cameras behind my street work. They work on files from any camera Capture One supports.":
-    "בעיקר Fuji X100V ו-Ricoh GR, המצלמות שמאחורי צילומי הרחוב שלי. הם עובדים על קבצים מכל מצלמה ש-Capture One תומכת בה.",
+  "RAW files only. The curves are built for RAW and won't give the right look on JPEGs.":
+    "רק קבצי RAW. העקומות בנויות ל-RAW ולא ייתנו את המראה הנכון על JPEG.",
   "How do I get them after paying?": "איך מקבלים אותם אחרי התשלום?",
   "Pay with PayPal or a credit card in PayPal's secure window. The files are sent to your email within a few hours.":
     "משלמים ב-PayPal או בכרטיס אשראי בחלון המאובטח של PayPal. הקבצים נשלחים למייל שלכם תוך כמה שעות.",
