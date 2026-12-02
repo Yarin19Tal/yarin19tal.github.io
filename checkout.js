@@ -122,7 +122,7 @@ function setupPayPalClassic() {
     const fields = {
       cmd: "_cart", upload: "1",
       business: PAYPAL.merchantId,
-      currency_code: PAYPAL.currency,
+      currency_code: Money.code,
       no_shipping: o.cams ? "2" : "1",     // 2 = ask for an address, 1 = don't
       no_note: "1",
       charset: "utf-8",
@@ -157,7 +157,7 @@ function setupPayPal() {
   box.hidden = false;
 
   const s = document.createElement("script");
-  s.src = `https://www.paypal.com/sdk/js?client-id=${encodeURIComponent(PAYPAL.clientId)}&currency=${PAYPAL.currency}&intent=capture&components=buttons&locale=${LANG === "he" ? "he_IL" : "en_US"}`;
+  s.src = `https://www.paypal.com/sdk/js?client-id=${encodeURIComponent(PAYPAL.clientId)}&currency=${Money.code}&intent=capture&components=buttons&locale=${LANG === "he" ? "he_IL" : "en_US"}`;
   s.onerror = () => { msg.textContent = T("PayPal couldn't load. Refresh the page, or email me to order."); };
   s.onload = () => {
     paypal.Buttons({
@@ -173,12 +173,12 @@ function setupPayPal() {
         return actions.order.create({
           purchase_units: [{
             description: "Yarin Tal / DIGICAM order",
-            amount: { currency_code: PAYPAL.currency, value,
-              breakdown: { item_total: { currency_code: PAYPAL.currency, value } } },
+            amount: { currency_code: Money.code, value,
+              breakdown: { item_total: { currency_code: Money.code, value } } },
             items: o.items.map(it => ({
               name: lineName(it).slice(0, 127), sku: it.id, quantity: "1",
               category: it.kind === "camera" ? "PHYSICAL_GOODS" : "DIGITAL_GOODS",
-              unit_amount: { currency_code: PAYPAL.currency, value: it.price.toFixed(2) },
+              unit_amount: { currency_code: Money.code, value: it.price.toFixed(2) },
             })),
           }],
           application_context: { shipping_preference: o.cams ? "GET_FROM_FILE" : "NO_SHIPPING", brand_name: "Yarin Tal" },

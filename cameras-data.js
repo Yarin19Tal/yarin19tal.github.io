@@ -4,10 +4,11 @@
 //  id     — short unique name, no spaces
 //  name   — shown on the card
 //  spec   — the small line under the name
-//  price  — in shekels; leave null to show "Price on request"
+//  price  — in shekels; leave null to show "Price on request". In dollars it is converted with USD_TO_ILS (presets-data.js), or set priceUSD
 //  img    — the photo, in assets/cameras/
 //  imgs   — optional: several photos (front, back, top…); small buttons under the photo switch between them
 //  type   — "digital", "film" or "lens" (used by the filter buttons)
+//  condition — 1 to 10, shown on the card as "Condition 9/10"
 //  sold   — true to show "Sold"
 //
 //  Buying: the button opens a DM to @digicam_il on Instagram (BUY_LINK).
@@ -15,14 +16,14 @@
 const SHOW_CAMERAS = true;      // false = no cameras on the page, a "coming soon" note instead. true = show the list below.
 const CAMERA_CURRENCY = "₪";
 const BUY_LINK = "https://ig.me/m/digicam_il";
-const CAMERAS_IN_BAG = false;   // true = cameras go in the bag and are paid online with PayPal
+const CAMERAS_IN_BAG = true;    // true = cameras go in the bag and are paid online with PayPal
 
 const cameras = [
-  { id: "fuji-xe4", name: "Fujifilm X-E4 · silver", spec: "Body only · 26 MP APS-C · X-mount · tilting screen", price: 3500, type: "digital",
+  { id: "fuji-xe4", name: "Fujifilm X-E4 · silver", spec: "Body only · 26 MP APS-C · X-mount · tilting screen", price: 3500, condition: 9, type: "digital",
     imgs: ["assets/cameras/fuji-xe4-front.jpg", "assets/cameras/fuji-xe4-back.jpg", "assets/cameras/fuji-xe4-top.jpg", "assets/cameras/fuji-xe4-bottom.jpg"] },
-  { id: "sony-rx100v", name: "Sony RX100 V", spec: "20 MP 1-inch · 24–70mm f/1.8–2.8 · 4K video", price: 2400, type: "digital",
+  { id: "sony-rx100v", name: "Sony RX100 V", spec: "20 MP 1-inch · 24–70mm f/1.8–2.8 · 4K video", price: 2400, condition: 9, type: "digital",
     imgs: ["assets/cameras/sony-rx100v-front.jpg", "assets/cameras/sony-rx100v-back.jpg", "assets/cameras/sony-rx100v-side.jpg"] },
-  { id: "fuji-xf27", name: "Fujinon XF 27mm f/2.8 R WR", spec: "Pancake lens · weather resistant · X-mount", price: 1000, type: "lens",
+  { id: "fuji-xf27", name: "Fujinon XF 27mm f/2.8 R WR", spec: "Pancake lens · weather resistant · X-mount", price: 1000, condition: 9, type: "lens",
     img: "assets/cameras/fuji-27mm.jpg" },
 ];
 cameras.forEach(c => { if (c.imgs && !c.img) c.img = c.imgs[0]; });   // the first photo is the main one

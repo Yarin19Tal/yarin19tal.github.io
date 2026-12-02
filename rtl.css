@@ -27,3 +27,6 @@ html.i18n-pending body { opacity: 0; }
 input[dir="rtl"]::placeholder { text-align: right; }
 .he em[dir="ltr"] { unicode-bidi: isolate; }
 .he a[href^="mailto:"], .he a[href*="instagram.com"] { direction: ltr; unicode-bidi: isolate; }   /* @handles and emails read left to right */
+
+/* Camera spec lines stay in English: left-to-right, but aligned with the Hebrew page */
+.card.he .card__spec { text-align: right; }

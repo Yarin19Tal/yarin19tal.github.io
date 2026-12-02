@@ -4,14 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>DIGICAM — Shop by Yarin Tal</title>
-  <meta name="description" content="DIGICAM is a vintage camera shop: tested point-and-shoots, film cameras and early digicams, ready to shoot.">
+  <meta name="description" content="DIGICAM is a vintage camera shop: tested digital cameras, pocket digicams and lenses, ready to shoot.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,400;0,600;0,900;1,800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="cart.css">
-  <link rel="stylesheet" href="shop.css">
-  <link rel="stylesheet" href="rtl.css">
-  <script src="i18n.js"></script>
+  <link rel="stylesheet" href="cart.css?v=20261202">
+  <link rel="stylesheet" href="shop.css?v=20261202">
+  <link rel="stylesheet" href="rtl.css?v=20261202">
+  <script src="i18n.js?v=20261202"></script>
 </head>
 <body>
 
@@ -20,7 +20,6 @@
       <a href="index.html" class="back">← Yarin Tal</a>
       <a href="presets.html">Presets</a>
       <a href="#shop">Cameras</a>
-      <a href="#film">Film</a>
     </nav>
     <a href="#top" class="topbar__mark" aria-label="DIGICAM home">DIGICAM</a>
     <nav class="topbar__side topbar__side--end" aria-label="Info">
@@ -39,11 +38,10 @@
       </h1>
       <nav class="hero__menu" aria-label="Main">
         <a href="#shop">Cameras</a>
-        <a href="#film">Film &amp; Batteries</a>
         <a href="#about">How We Test</a>
         <a href="#contact">Contact</a>
       </nav>
-      <p class="hero__note">Point-and-shoots, early digicams &amp; 35mm film bodies. Every one cleaned, tested and shot before it ships.</p>
+      <p class="hero__note">Digital cameras, pocket digicams &amp; lenses. Every one cleaned, tested and shot before it ships.</p>
     </section>
 
     <!-- SHOP GRID -->
@@ -53,25 +51,10 @@
         <div class="filters" role="group" aria-label="Filter cameras">
           <button type="button" class="is-on" data-filter="all">All</button>
           <button type="button" data-filter="digital">Digicams</button>
-          <button type="button" data-filter="film">Film</button>
           <button type="button" data-filter="lens">Lenses</button>
         </div>
       </div>
       <ul class="grid" id="grid"></ul>
-    </section>
-
-    <!-- FILM STRIP -->
-    <section class="film" id="film">
-      <div class="film__inner">
-        <h2>Film &amp; batteries</h2>
-        <p>Fresh 35mm stock, spare batteries and SD cards that actually fit a 2004 camera. Bundled with every order if you ask.</p>
-        <ul class="film__list">
-          <li><span>Color 200 — 36 exp</span><span>$14</span></li>
-          <li><span>B&amp;W 400 — 36 exp</span><span>$12</span></li>
-          <li><span>CR2 lithium battery</span><span>$8</span></li>
-          <li><span>xD / SD card + reader</span><span>$18</span></li>
-        </ul>
-      </div>
     </section>
 
     <!-- ABOUT / PROCESS -->
@@ -80,15 +63,15 @@
       <ol class="steps">
         <li>
           <h3>Clean</h3>
-          <p>Lens, viewfinder and battery contacts cleaned. Sensor dust checked on digicams.</p>
+          <p>Lens, viewfinder and battery contacts cleaned. Sensor dust checked.</p>
         </li>
         <li>
           <h3>Shoot</h3>
-          <p>A full roll or 50 frames, indoors and out, with and without flash.</p>
+          <p>About 20 test shots, indoors and out, with and without flash. Screen, buttons and battery checked.</p>
         </li>
         <li>
-          <h3>Ship</h3>
-          <p>Sample photos from your exact camera go in the listing. 30-day warranty in the box.</p>
+          <h3>Rate</h3>
+          <p>Every item gets a condition score from 1 to 10, based on its cosmetic condition, shown right on its listing.</p>
         </li>
       </ol>
     </section>
@@ -124,9 +107,9 @@
     <span>© 2026</span>
   </footer>
 
-  <script src="presets-data.js"></script>
-  <script src="cameras-data.js"></script>
-  <script src="cart.js"></script>
-  <script src="shop.js"></script>
+  <script src="presets-data.js?v=20261202"></script>
+  <script src="cameras-data.js?v=20261202"></script>
+  <script src="cart.js?v=20261202"></script>
+  <script src="shop.js?v=20261202"></script>
 </body>
 </html>

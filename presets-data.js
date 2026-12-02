@@ -11,7 +11,11 @@
 //                (See PAYMENTS-SETUP.md)
 // ─────────────────────────────────────────────────────────────
 const EMAIL = "yarintal.digicam@gmail.com";
-const CURRENCY = "$";
+const CURRENCY = "$";          // presets are priced in dollars
+// Visitors can switch every price on the site between $ and ₪ (button in the top bar).
+// This rate turns a dollar price into shekels and back. Update it now and then.
+// To set an exact price in the other currency instead, add priceUSD / priceILS to an item.
+const USD_TO_ILS = 3.0;
 
 // PAYPAL — see PAYPAL-SETUP.md
 //  merchantId : your PayPal Merchant ID → a "Pay with PayPal" button that
@@ -21,14 +25,14 @@ const CURRENCY = "$";
 const PAYPAL = {
   merchantId: "2W26GBG2ABNTN",
   clientId: "",
-  currency: "USD",
+  currency: "USD",          // not used any more: PayPal is charged in the currency the visitor picked ($ or ₪)
 };
 
 // The 8 FILM CURVE presets (Capture One .copreset curve files, from CURVES.zip).
 // Before/after: photos/presets/film-curve-N-before.jpg is an untouched, straight-from-camera
 // JPEG (no edit), and film-curve-N.jpg is the same photo with that preset's exact curve points
 // applied. Replace both with real Capture One exports any time (same file names).
-const PRICE = 14;   // price of one curve — placeholder, change to your real price
+const PRICE = 5;    // price of one curve, in dollars
 
 const curve = (n, roman, mood, desc) => ({
   id: `film-curve-${n}`, name: `Film Curve ${roman}`, mood, desc, price: PRICE,

@@ -5,17 +5,36 @@
 //  move between pages. Prices always come from the data files.
 //  Any link to "checkout.html?item=<id>" becomes an "add to bag" button.
 // ─────────────────────────────────────────────────────────────
+// ---------- Currency: the visitor picks $ or ₪ (button in the top bar, saved in the browser) ----------
+const Money = (() => {
+  const KEY = "yt-currency";
+  const SYMBOL = { USD: "$", ILS: "₪" };
+  let cur = localStorage.getItem(KEY);
+  if (!SYMBOL[cur]) cur = typeof LANG !== "undefined" && LANG === "he" ? "ILS" : "USD";
+  // An amount priced in `base` ("USD" or "ILS"), in the visitor's currency. `item` may hold an exact priceUSD / priceILS.
+  function of(amount, base, item) {
+    if (amount == null) return amount;
+    const exact = item && item[cur === "USD" ? "priceUSD" : "priceILS"];
+    if (exact) return exact;
+    if (base === cur) return amount;
+    return Math.round(base === "USD" ? amount * USD_TO_ILS : amount / USD_TO_ILS);
+  }
+  const format = n => `${SYMBOL[cur]}${n.toLocaleString("en-US")}`;
+  const set = c => { localStorage.setItem(KEY, c); location.reload(); };
+  return { code: cur, symbol: SYMBOL[cur], of, format, set };
+})();
+
 const Cart = (() => {
   const KEY = "yt-bag";
-  const money = n => `${CURRENCY}${n}`;
+  const money = Money.format;
 
   // Look up a product by id: presets, the bundle, or a camera.
   function find(id) {
     const p = typeof findProduct === "function" ? findProduct(id) : null;
-    if (p) return { id: p.id, kind: "preset", name: T(p.name), price: p.price, was: p.was,
+    if (p) return { id: p.id, kind: "preset", name: T(p.name), price: Money.of(p.price, "USD", p), was: Money.of(p.was, "USD"),
       sub: p.id === BUNDLE.id ? T("All {n} Film Curves", { n: PRESETS.length }) : T("Capture One curve"), photo: p.afterPhoto || p.photo };
     const c = typeof cameras !== "undefined" ? cameras.find(c => c.id === id) : null;
-    if (c && !c.sold && c.price && typeof CAMERAS_IN_BAG !== "undefined" && CAMERAS_IN_BAG) return { id: c.id, kind: "camera", name: c.name, price: c.price, sub: `DIGICAM · ${c.spec}`, cam: c };
+    if (c && !c.sold && c.price && typeof CAMERAS_IN_BAG !== "undefined" && CAMERAS_IN_BAG) return { id: c.id, kind: "camera", name: c.name, price: Money.of(c.price, "ILS", c), sub: `DIGICAM · ${c.spec}`, cam: c };
     return null;
   }
 
@@ -78,6 +97,17 @@ const Cart = (() => {
     btn.className = "bag";
     btn.innerHTML = `<span>${T("Bag")}</span> <span class="bag__count">0</span>`;
     end.appendChild(btn);
+  }
+
+  // ---------- $ / ₪ switch in the top bar ----------
+  if (end) {
+    const cb = document.createElement("button");
+    cb.type = "button";
+    cb.className = "cur";
+    cb.setAttribute("aria-label", T("Currency"));
+    cb.innerHTML = ["USD", "ILS"].map(k => `<span${k === Money.code ? ' class="is-on"' : ""}>${k === "USD" ? "$" : "₪"}</span>`).join("/");
+    cb.addEventListener("click", () => Money.set(Money.code === "USD" ? "ILS" : "USD"));
+    if (btn && btn.parentElement === end) end.insertBefore(cb, btn); else end.appendChild(cb);
   }
 
   // ---------- Drawer ----------
@@ -181,3 +211,13 @@ const Cart = (() => {
   return { add, remove, clear, has, items, total, find, money, swapToBundle, open, close,
     onChange: f => listeners.push(f) };
 })();
+
+// "Back to top" (and any other #top link): glide to the top of the page.
+// #top is the sticky top bar itself, so a plain anchor jump doesn't move the page.
+document.addEventListener("click", e => {
+  const a = e.target.closest('a[href="#top"]');
+  if (!a) return;
+  e.preventDefault();
+  if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+  scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+});

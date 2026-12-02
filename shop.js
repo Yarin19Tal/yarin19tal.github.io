@@ -1,11 +1,12 @@
 // Shop page: camera grid + filters. The camera list is in cameras-data.js, the bag in cart.js.
 
 const grid = document.getElementById("grid");
-const priceText = c => (c.price ? `${CAMERA_CURRENCY}${c.price.toLocaleString("en-US")}` : "Price on request");
+const priceText = c => (c.price ? Money.format(Money.of(c.price, "ILS", c)) : T("Price on request"));
 const buyButton = c => {
   if (c.sold) return `<button class="card__add" type="button" disabled>${T("Sold out")}</button>`;
-  if (CAMERAS_IN_BAG && c.price) return `<button class="card__add" type="button" data-id="${c.id}">${T("Add to bag")}</button>`;
-  return `<a class="card__add" href="${BUY_LINK}" target="_blank" rel="noopener">Message to buy →</a>`;
+  const msg = `<a class="card__add card__msg" href="${BUY_LINK}" target="_blank" rel="noopener">${T("Message to buy →")}</a>`;
+  if (CAMERAS_IN_BAG && c.price) return `<div class="card__buy"><button class="card__add card__bagbtn" type="button" data-id="${c.id}">${T("Add to bag")}</button>${msg}</div>`;
+  return msg;
 };
 const onShelf = SHOW_CAMERAS ? cameras : [];
 if (!onShelf.length) {
@@ -26,7 +27,8 @@ grid.innerHTML = onShelf.map(c => `
     ${c.imgs && c.imgs.length > 1 ? `<div class="card__views" role="group" aria-label="${c.name} photos">${c.imgs.map((src, i) =>
       `<button type="button" data-src="${src}" aria-pressed="${i === 0}" aria-label="Photo ${i + 1}"><img src="${src}" alt="" loading="lazy"></button>`).join("")}</div>` : ""}
     <div class="card__meta"><span>${c.name}</span><span>${priceText(c)}</span></div>
-    <div class="card__spec">${c.spec}</div>
+    <div class="card__spec" dir="ltr">${c.spec}</div>
+    ${c.condition ? `<div class="card__condition">${T("Condition {n}/10", { n: c.condition })}</div>` : ""}
     ${buyButton(c)}
   </li>`).join("");
 

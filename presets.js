@@ -16,13 +16,13 @@ list.innerHTML = PRESETS.map(p => `
       <p class="preset__mood">${T(p.mood)}</p>
       <p class="preset__desc">${T(p.desc)}</p>
       <div class="preset__buy">
-        <span class="preset__price">${CURRENCY}${p.price}</span>
+        <span class="preset__price">${Money.format(Money.of(p.price, "USD", p))}</span>
         <a class="btn" href="checkout.html?item=${p.id}">${T("Add to bag")}</a>
       </div>
     </div>
   </article>`).join("");
 
-document.getElementById("bundlePrice").innerHTML = `<s>${CURRENCY}${BUNDLE.was}</s> ${CURRENCY}${BUNDLE.price}`;
+document.getElementById("bundlePrice").innerHTML = `<s>${Money.format(Money.of(BUNDLE.was, "USD"))}</s> ${Money.format(Money.of(BUNDLE.price, "USD", BUNDLE))}`;
 
 list.querySelectorAll(".compare").forEach((box, i) => {
   const p = PRESETS[i];

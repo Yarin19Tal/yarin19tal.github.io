@@ -12,8 +12,8 @@
 // ─────────────────────────────────────────────────────────────
 const HE = {
   // ---------- Homepage: About & Contact ----------
-  "Street, portrait & fashion photographer chasing raw atmosphere and authentic moments. Shooting on pocket-sized digicams for that early-2000s look and vibe.":
-    "צלם רחוב, פורטרטים ואופנה, שרודף אחרי אווירה גולמית ורגעים אמיתיים. מצלם עם מצלמות דיגיטליות קטנות שנכנסות לכיס, בשביל המראה והאווירה של תחילת שנות ה-2000.",
+  "I'm a street, portrait & fashion photographer who loves creating real, authentic moments. I shoot on a wide range of cameras, mostly small pocket digicams that don't make much noise. I believe the best camera is the one you have with you, so you don't need expensive or heavy gear to start documenting and shooting.":
+    "אני צלם רחוב, פורטרטים ואופנה, אוהב לייצר רגעים אמיתיים ואותנטיים. מצלם עם מגוון רחב של מצלמות, בעיקר מצלמות דיגיטליות קטנות שנכנסות לכיס ולא עושות הרבה רעש. אני מאמין שהמצלמה הטובה ביותר היא זאתי שאיתנו, ולכן לא צריך ציוד יקר או כבד כדי להתחיל לתעד ולצלם.",
   'Founder of <a href="shop.html">DIGICAM store</a> — inspiring you to grab a camera, step outside, and create.':
     'מייסד <a href="shop.html">חנות DIGICAM</a>, שנועדה לגרום לכם לקחת מצלמה, לצאת החוצה וליצור.',
   "For prints, commissions or just to talk cameras.":
@@ -103,8 +103,8 @@ const HE = {
   "Couldn't send right now. Please email {to} directly.": "לא הצלחנו לשלוח כרגע. אפשר לשלוח מייל ישירות ל-{to}.",
 
   // ---------- DIGICAM shop ----------
-  "Point-and-shoots, early digicams & 35mm film bodies. Every one cleaned, tested and shot before it ships.":
-    "מצלמות קומפקטיות, דיג'יקאמים מוקדמים ומצלמות פילם 35 מ\"מ. כל אחת מנוקה, נבדקת ומצלמת לפני שהיא יוצאת אליכם.",
+  "Digital cameras, pocket digicams & lenses. Every one cleaned, tested and shot before it ships.":
+    "מצלמות דיגיטליות, דיג'יקאמים קטנים ועדשות. כל אחת מנוקה, נבדקת ומצלמת לפני שהיא יוצאת אליכם.",
   "Fresh 35mm stock, spare batteries and SD cards that actually fit a 2004 camera. Bundled with every order if you ask.":
     "פילם 35 מ\"מ טרי, סוללות רזרביות וכרטיסי SD שבאמת מתאימים למצלמה מ-2004. אפשר לצרף לכל הזמנה, רק תבקשו.",
   "Color 200 — 36 exp": "פילם צבע 200 — 36 פריימים",
@@ -112,13 +112,19 @@ const HE = {
   "CR2 lithium battery": "סוללת ליתיום CR2",
   "xD / SD card + reader": "כרטיס xD / SD + קורא כרטיסים",
   "Clean": "ניקוי",
-  "Lens, viewfinder and battery contacts cleaned. Sensor dust checked on digicams.":
-    "ניקוי עדשה, עינית ומגעי סוללה. בדיקת אבק על החיישן בדיג'יקאמים.",
+  "Lens, viewfinder and battery contacts cleaned. Sensor dust checked.":
+    "ניקוי עדשה, עינית ומגעי סוללה. בדיקת אבק על החיישן.",
   "Shoot": "צילום",
-  "A full roll or 50 frames, indoors and out, with and without flash.": "פילם שלם או 50 פריימים, בפנים ובחוץ, עם פלאש ובלי.",
-  "Ship": "משלוח",
-  "Sample photos from your exact camera go in the listing. 30-day warranty in the box.":
-    "תמונות לדוגמה מהמצלמה המדויקת שתקבלו מופיעות במודעה. 30 יום אחריות בקופסה.",
+  "About 20 test shots, indoors and out, with and without flash. Screen, buttons and battery checked.": "כ-20 תמונות בדיקה, בפנים ובחוץ, עם פלאש ובלי. בדיקה של המסך, הכפתורים והסוללה.",
+  "Rate": "דירוג",
+  "Every item gets a condition score from 1 to 10, based on its cosmetic condition, shown right on its listing.":
+    "כל פריט מקבל ציון מצב מ-1 עד 10, שנקבע לפי המצב הקוסמטי שלו ומופיע ישר על המודעה.",
+  "Condition {n}/10": "מצב {n}/10",
+  "Message to buy →": "שלחו הודעה לקנייה ←",
+  "Price on request": "מחיר לפי בקשה",
+  "Currency": "מטבע",
+  "Add to bag": "הוספה לסל",
+  "In bag ✓": "בסל ✓",
   "Looking for a specific camera?": "מחפשים מצלמה מסוימת?",
   "Tell us the model. We hunt it down, test it, and send you photos before you pay.":
     "ספרו לנו מה הדגם. נמצא אותה, נבדוק אותה ונשלח לכם תמונות לפני שתשלמו.",
