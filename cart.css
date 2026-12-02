@@ -89,3 +89,24 @@ body.bag-open { overflow: hidden; }
 .cur span { opacity: .45; padding: 0 2px; }
 .cur span.is-on { opacity: 1; text-decoration: underline; text-underline-offset: 4px; }
 .cur:hover span { opacity: 1; }
+
+/* Bag: pay in shekels or dollars */
+.drawer__cur {
+  display: flex; align-items: center; gap: 8px; margin-bottom: 16px;
+  font-family: var(--mono, monospace); font-size: 12px; text-transform: uppercase; letter-spacing: .04em;
+}
+.drawer__cur span { margin-inline-end: auto; }
+.drawer__cur button {
+  padding: 6px 12px; font: inherit; cursor: pointer;
+  color: inherit; background: transparent; border: 1px solid currentColor; border-radius: 99px;
+}
+.drawer__cur button[aria-pressed="true"] { background: #1c1608; color: #fff; border-color: #1c1608; }
+
+/* The bag in Hebrew: right to left, Hebrew font for its own texts (product names and specs stay as they are) */
+.drawer__panel[dir="rtl"] { text-align: right; }
+.drawer__panel[dir="rtl"] :is(.drawer__head h2, .drawer__msg, .drawer__empty, .drawer__links, .drawer__total > span:first-child,
+  .drawer__note, .drawer__pay, .drawer__keep, .bagitem__remove, .drawer__cur span, .drawer__cur button) {
+  font-family: "Heebo", "Arial Hebrew", Arial, sans-serif; letter-spacing: 0;
+}
+.drawer__panel[dir="rtl"] .bagitem__info strong,
+.drawer__panel[dir="rtl"] .bagitem__info > span { direction: ltr; unicode-bidi: plaintext; text-align: right; }

@@ -20,7 +20,7 @@ const Money = (() => {
     return Math.round(base === "USD" ? amount * USD_TO_ILS : amount / USD_TO_ILS);
   }
   const format = n => `${SYMBOL[cur]}${n.toLocaleString("en-US")}`;
-  const set = c => { localStorage.setItem(KEY, c); location.reload(); };
+  const set = (c, reopenBag) => { localStorage.setItem(KEY, c); if (reopenBag) sessionStorage.setItem("yt-reopen-bag", "1"); location.reload(); };
   return { code: cur, symbol: SYMBOL[cur], of, format, set };
 })();
 
@@ -125,12 +125,17 @@ const Cart = (() => {
       <p class="drawer__links"><a href="presets.html">${T("Shop presets →")}</a> <a href="shop.html#shop">${T("Shop cameras →")}</a></p>
       <ul class="drawer__list"></ul>
       <div class="drawer__foot" hidden>
+        <div class="drawer__cur" role="group" aria-label="${T("Pay in")}">
+          <span>${T("Pay in")}</span>
+          ${["ILS", "USD"].map(k => `<button type="button" data-cur="${k}" aria-pressed="${k === Money.code}">${k === "ILS" ? "₪ " + T("Shekels") : "$ " + T("Dollars")}</button>`).join("")}
+        </div>
         <div class="drawer__total"><span>${T("Total")}</span><span class="drawer__sum"></span></div>
         <p class="drawer__note"></p>
         <a class="drawer__pay" href="checkout.html">${T("Checkout")}</a>
         <button class="drawer__keep" type="button">${T("Keep shopping")}</button>
       </div>
     </div>`;
+  if (typeof LANG !== "undefined" && LANG === "he") drawer.querySelector(".drawer__panel").setAttribute("dir", "rtl");
   document.body.appendChild(drawer);
   const $ = s => drawer.querySelector(s);
 
@@ -186,6 +191,9 @@ const Cart = (() => {
   $(".drawer__keep").addEventListener("click", close);
   drawer.addEventListener("click", e => { if (e.target === drawer) close(); });
   document.addEventListener("keydown", e => { if (e.key === "Escape" && !drawer.hidden) close(); });
+  drawer.querySelectorAll(".drawer__cur button").forEach(b => b.addEventListener("click", () => {
+    if (b.dataset.cur !== Money.code) Money.set(b.dataset.cur, true);
+  }));
   $(".drawer__list").addEventListener("click", e => {
     const r = e.target.closest(".bagitem__remove");
     if (r) remove(r.dataset.id);
@@ -208,6 +216,7 @@ const Cart = (() => {
   });
 
   render();
+  if (sessionStorage.getItem("yt-reopen-bag")) { sessionStorage.removeItem("yt-reopen-bag"); if (ids.length) open(); }
   return { add, remove, clear, has, items, total, find, money, swapToBundle, open, close,
     onChange: f => listeners.push(f) };
 })();

@@ -19,7 +19,7 @@
 }
 .contact-page__intro a { text-decoration: none; font-weight: 700; color: var(--red); }
 .contact-page__intro a:hover { text-decoration: underline; text-underline-offset: 4px; }
-.dash { margin: 4px 0 14px !important; }
+.contact-page__intro p:first-child { margin-bottom: 18px; }
 
 /* ---------- Form ---------- */
 .cform { display: grid; gap: 26px; }
