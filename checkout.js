@@ -16,6 +16,9 @@ document.getElementById("backLink").addEventListener("click", e => {
   else location.href = "presets.html";
 });
 
+// In Hebrew the payment box reads right to left (labels on the right, amounts on the left).
+if (LANG === "he") { document.querySelector(".pay").dir = "rtl"; document.body.classList.add("is-he"); }
+
 const terms = document.getElementById("terms");
 const pay = document.getElementById("payBtn");
 
@@ -48,8 +51,13 @@ function render() {
   up.innerHTML = `<span>${T("Get all {n} curves for {price} instead", { n: PRESETS.length, price: money(BUNDLE.price) })}</span><span>${T("Switch →")}</span>`;
 
   const inc = [];
-  if (files.length) inc.push(T("Capture One curve files (.copreset)"), T("Sent to your PayPal email within a few hours"), T("Free updates to the curves you buy"), T("Install guide"));
-  if (cams.length) inc.push(cams.length === 1 ? T("A tested camera, cleaned and ready to shoot") : T("{n} tested cameras, cleaned and ready to shoot", { n: cams.length }), T("Shipping confirmed with you by email"));
+  if (files.length) inc.push(T("Capture One curve files (.copreset)"), T("Emailed to your PayPal address right after payment"), T("Free updates to the curves you buy"), T("Install guide"));
+  if (cams.length) {
+    const bodies = cams.filter(i => i.cam.type !== "lens"), lenses = cams.length - bodies.length;
+    if (bodies.length) inc.push(T("Camera + battery + charger"));
+    if (lenses) inc.push(T("A tested lens, cleaned and ready to shoot"));
+    inc.push(T("Pickup coordinated with you by email"));
+  }
   document.getElementById("included").innerHTML = inc.map(t => `<li>${t}</li>`).join("");
 
   document.getElementById("subtotal").textContent = money(Cart.total());
@@ -57,13 +65,12 @@ function render() {
   document.getElementById("shipRow").hidden = cams.length === 0;
 
   document.getElementById("termsText").textContent = T(
-    files.length && cams.length ? "I understand presets are digital files for Capture One, and camera shipping is confirmed by email."
+    files.length && cams.length ? "I understand presets are digital files for Capture One, and camera pickup is coordinated by email."
     : files.length ? "I understand these are digital files for Capture One, sent by email."
-    : "I understand each camera is a used, one-of-a-kind item and shipping is confirmed by email.");
+    : "I understand each camera is a used, one-of-a-kind item and pickup is coordinated by email.");
   document.getElementById("payNote").textContent = [
     T("You'll pay on PayPal's secure page, with a PayPal account or a card."),
-    files.length ? T("Your preset files are sent to your PayPal email within a few hours.") : "",
-    cams.length ? T("PayPal will ask for your shipping address.") : "",
+    files.length ? T("Your preset files are emailed to your PayPal address right after payment.") : "",
   ].filter(Boolean).join(" ");
   document.title = T("Checkout ({n}) — Yarin Tal", { n: items.length });
 }
@@ -123,7 +130,7 @@ function setupPayPalClassic() {
       cmd: "_cart", upload: "1",
       business: PAYPAL.merchantId,
       currency_code: Money.code,
-      no_shipping: o.cams ? "2" : "1",     // 2 = ask for an address, 1 = don't
+      no_shipping: "1",                    // no address: cameras are picked up, presets are emailed
       no_note: "1",
       charset: "utf-8",
       lc: LANG === "he" ? "he_IL" : "en_US",
@@ -183,7 +190,7 @@ function setupPayPal() {
               unit_amount: { currency_code: Money.code, value: it.price.toFixed(2) },
             })),
           }],
-          application_context: { shipping_preference: o.cams ? "GET_FROM_FILE" : "NO_SHIPPING", brand_name: "Yarin Tal" },
+          application_context: { shipping_preference: "NO_SHIPPING", brand_name: "Yarin Tal" },
         });
       },
       onApprove: (data, actions) => actions.order.capture().then(res => {

@@ -30,3 +30,13 @@ input[dir="rtl"]::placeholder { text-align: right; }
 
 /* Camera spec lines stay in English: left-to-right, but aligned with the Hebrew page */
 .card.he .card__spec { text-align: right; }
+
+/* Checkout in Hebrew: the check mark sits on the right of each line */
+.included li.he { padding: 8px 26px 8px 0; }
+.included li.he::before { left: auto; right: 0; }
+.is-he .pay, .is-he .pay *, .is-he .secure, .is-he #backLink {
+  font-family: "Heebo", "Arial Hebrew", Arial, sans-serif !important;
+  letter-spacing: 0 !important;
+}
+.is-he .pay__row--total span { font-weight: 700; }
+.is-he .pay__terms { text-align: right; }

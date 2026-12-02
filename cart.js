@@ -159,8 +159,8 @@ const Cart = (() => {
     $(".drawer__sum").textContent = money(total());
     const cams = its.some(i => i.kind === "camera"), files = its.some(i => i.kind === "preset");
     $(".drawer__note").textContent =
-      T(cams && files ? "Presets are emailed to you; cameras ship after we confirm the details by email."
-      : cams ? "Each camera is one of a kind. We confirm shipping with you by email."
+      T(cams && files ? "Presets are emailed to you; camera pickup is coordinated with you by email."
+      : cams ? "Each camera is one of a kind. We coordinate pickup with you by email."
       : "Capture One files, sent to your email after payment.");
   }
 
