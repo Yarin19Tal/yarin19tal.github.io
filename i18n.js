@@ -130,12 +130,13 @@ const HE = {
   "Add to bag": "הוספה לסל",
   "In bag ✓": "בסל ✓",
   "Looking for a specific camera?": "מחפשים מצלמה מסוימת?",
-  "Tell us the model. We hunt it down, test it, and send you photos before you pay.":
-    "ספרו לנו מה הדגם. נמצא אותה, נבדוק אותה ונשלח לכם תמונות לפני שתשלמו.",
+  "Tell us the model of the camera you're looking for. We'll find it, test it, and send you photos before you buy.":
+    "ספרו לנו מה הדגם של המצלמה שאתם מחפשים, נמצא אותה, נבדוק אותה ונשלח לכם תמונות לפני הרכישה.",
   "Camera you're after": "איזו מצלמה אתם מחפשים",
   "e.g. Canon IXUS 70, silver": "למשל Canon IXUS 70, כסופה",
   "Send request": "שליחת בקשה",
-  "Got it. We'll be in touch within two days.": "קיבלנו! נחזור אליכם תוך יומיים.",
+  "Got it. We'll get back to you as soon as possible.": "קיבלנו! נחזור אליכם בהקדם.",
+  'Something went wrong. Send us a message on <a href="https://ig.me/m/digicam_il" target="_blank" rel="noopener">Instagram</a> or email <a href="mailto:yarintal.digicam@gmail.com">yarintal.digicam@gmail.com</a>.': 'משהו השתבש. שלחו לנו הודעה ב-<a href="https://ig.me/m/digicam_il" target="_blank" rel="noopener">אינסטגרם</a> או מייל ל-<a href="mailto:yarintal.digicam@gmail.com">yarintal.digicam@gmail.com</a>.',
   "New cameras coming soon.": "מצלמות חדשות בקרוב.",
   'The shelf is empty right now. Follow <a href="https://www.instagram.com/digicam_il/" target="_blank" rel="noopener">@digicam_il</a> to see the next drop first.':
     'המדף ריק כרגע. עקבו אחרי <a href="https://www.instagram.com/digicam_il/" target="_blank" rel="noopener">@digicam_il</a> כדי לראות ראשונים את המצלמות הבאות.',
@@ -148,6 +149,7 @@ const HE = {
   "Bag, {n} items": "סל, {n} פריטים",
   "Your bag": "הסל שלך",
   "Close bag": "סגירת הסל",
+  "Close ✕": "סגירה ✕",
   "Your bag is empty.": "הסל ריק.",
   "Remove": "הסרה",
   "Total": "סה\"כ",
@@ -202,6 +204,20 @@ const HE = {
 // ─────────────────────────────────────────────────────────────
 //  How it works (no need to edit below)
 // ─────────────────────────────────────────────────────────────
+// If a phone fails to load one of the site's style files (bad signal, a stale cache), try once more with a fresh copy.
+window.addEventListener("load", () => {
+  document.querySelectorAll('link[rel="stylesheet"]').forEach(l => {
+    if (!l.href.startsWith(location.origin) || l.dataset.retried) return;
+    let rules = 0;
+    try { rules = l.sheet ? l.sheet.cssRules.length : 0; } catch { return; }
+    if (rules) return;                                // loaded fine
+    const again = l.cloneNode();
+    again.dataset.retried = "1";
+    again.href = l.href + (l.href.includes("?") ? "&" : "?") + "r=" + Date.now();
+    l.after(again);
+  });
+});
+
 const LANG = (() => {
   try { return localStorage.getItem("yt-lang") === "he" ? "he" : "en"; } catch { return "en"; }
 })();

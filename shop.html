@@ -8,10 +8,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,400;0,600;0,900;1,800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="cart.css?v=20261202k">
-  <link rel="stylesheet" href="shop.css?v=20261202k">
-  <link rel="stylesheet" href="rtl.css?v=20261202k">
-  <script src="i18n.js?v=20261202k"></script>
+  <link rel="stylesheet" href="cart.css?v=20261202r">
+  <link rel="stylesheet" href="shop.css?v=20261202r">
+  <link rel="stylesheet" href="rtl.css?v=20261202r">
+  <script src="i18n.js?v=20261202r"></script>
 </head>
 <body>
 
@@ -79,7 +79,7 @@
     <!-- CONTACT -->
     <section class="contact" id="contact">
       <h2>Looking for a specific camera?</h2>
-      <p>Tell us the model. We hunt it down, test it, and send you photos before you pay.</p>
+      <p>Tell us the model of the camera you're looking for. We'll find it, test it, and send you photos before you buy.</p>
       <form class="contact__form" id="contactForm">
         <label>
           <span>Name</span>
@@ -93,8 +93,10 @@
           <span>Camera you're after</span>
           <input type="text" name="camera" placeholder="e.g. Canon IXUS 70, silver">
         </label>
+        <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="hp">
         <button type="submit">Send request</button>
-        <p class="contact__ok" id="formOk" hidden>Got it. We'll be in touch within two days.</p>
+        <p class="contact__ok" id="formOk" hidden>Got it. We'll get back to you as soon as possible.</p>
+        <p class="contact__ok" id="formErr" hidden>Something went wrong. Send us a message on <a href="https://ig.me/m/digicam_il" target="_blank" rel="noopener">Instagram</a> or email <a href="mailto:yarintal.digicam@gmail.com">yarintal.digicam@gmail.com</a>.</p>
       </form>
     </section>
   </main>
@@ -107,9 +109,19 @@
     <span>© 2026</span>
   </footer>
 
-  <script src="presets-data.js?v=20261202k"></script>
-  <script src="cameras-data.js?v=20261202k"></script>
-  <script src="cart.js?v=20261202k"></script>
-  <script src="shop.js?v=20261202k"></script>
+  <div class="lightbox" id="lightbox" hidden>
+    <button class="lightbox__close" type="button" aria-label="Close">Close ✕</button>
+    <button class="lightbox__nav lightbox__nav--prev" type="button" aria-label="Previous photo">←</button>
+    <figure>
+      <img id="lightboxImg" alt="">
+      <figcaption id="lightboxCap"></figcaption>
+    </figure>
+    <button class="lightbox__nav lightbox__nav--next" type="button" aria-label="Next photo">→</button>
+  </div>
+
+  <script src="presets-data.js?v=20261202r"></script>
+  <script src="cameras-data.js?v=20261202r"></script>
+  <script src="cart.js?v=20261202r"></script>
+  <script src="shop.js?v=20261202r"></script>
 </body>
 </html>

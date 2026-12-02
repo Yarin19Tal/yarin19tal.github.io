@@ -19,7 +19,7 @@ if (!onShelf.length) {
     </div>`);
 }
 grid.innerHTML = onShelf.map(c => `
-  <li class="card" data-type="${c.type}">
+  <li class="card" data-type="${c.type}" data-id="${c.id}">
     <div class="card__frame${c.img ? " card__frame--photo" : ""}" style="--tint:${c.tint || "#f3e7b8"}">
       ${c.sold ? `<span class="card__badge card__badge--sold">${T("Sold")}</span>` : c.badge ? `<span class="card__badge">${T(c.badge)}</span>` : ""}
       ${c.img ? `<img src="${c.img}" alt="${c.name}" loading="lazy">` : cameraSVG(c)}
@@ -39,6 +39,55 @@ grid.addEventListener("click", e => {
   const card = b.closest(".card");
   card.querySelector(".card__frame img").src = b.dataset.src;
   card.querySelectorAll(".card__views button").forEach(x => x.setAttribute("aria-pressed", x === b));
+});
+
+// Click a product photo to see it big; arrows go through that camera's photos
+const box = document.getElementById("lightbox");
+const boxImg = document.getElementById("lightboxImg");
+const boxCap = document.getElementById("lightboxCap");
+let boxPics = [], boxAt = 0, boxName = "", lastFocus = null;
+
+function showPic() {
+  boxImg.src = boxPics[boxAt];
+  boxImg.alt = boxName;
+  boxCap.textContent = boxPics.length > 1 ? `${boxName} · ${boxAt + 1}/${boxPics.length}` : boxName;
+}
+function openBox(cam, src) {
+  boxPics = cam.imgs && cam.imgs.length ? cam.imgs : [cam.img];
+  boxAt = Math.max(0, boxPics.indexOf(src));
+  boxName = cam.name;
+  box.querySelectorAll(".lightbox__nav").forEach(b => (b.style.visibility = boxPics.length > 1 ? "" : "hidden"));
+  showPic();
+  lastFocus = document.activeElement;
+  box.hidden = false;
+  document.body.style.overflow = "hidden";
+  box.querySelector(".lightbox__close").focus();
+}
+function closeBox() {
+  box.hidden = true;
+  document.body.style.overflow = "";
+  lastFocus && lastFocus.focus();
+}
+function stepBox(d) {
+  if (boxPics.length < 2) return;
+  boxAt = (boxAt + d + boxPics.length) % boxPics.length;
+  showPic();
+}
+grid.addEventListener("click", e => {
+  const img = e.target.closest(".card__frame--photo img");
+  if (!img) return;
+  const cam = cameras.find(c => c.id === img.closest(".card").dataset.id);
+  if (cam) openBox(cam, img.getAttribute("src"));
+});
+box.querySelector(".lightbox__close").addEventListener("click", closeBox);
+box.querySelector(".lightbox__nav--prev").addEventListener("click", () => stepBox(-1));
+box.querySelector(".lightbox__nav--next").addEventListener("click", () => stepBox(1));
+box.addEventListener("click", e => { if (e.target === box || e.target.tagName === "FIGURE") closeBox(); });
+document.addEventListener("keydown", e => {
+  if (box.hidden) return;
+  if (e.key === "Escape") closeBox();
+  if (e.key === "ArrowRight") stepBox(1);
+  if (e.key === "ArrowLeft") stepBox(-1);
 });
 
 // Filters — a filter with no cameras in it is hidden
@@ -70,10 +119,26 @@ Cart.onChange(syncButtons);
 syncButtons();
 
 // Contact form (front-end only for now)
-document.getElementById("contactForm").addEventListener("submit", e => {
+// "Looking for a specific camera?" form → the order-emails worker emails it to Yarin.
+const REQUEST_URL = PAYPAL.notifyUrl.replace(/\/ipn$/, "/request");
+document.getElementById("contactForm").addEventListener("submit", async e => {
   e.preventDefault();
-  e.target.reset();
-  document.getElementById("formOk").hidden = false;
+  const form = e.target, btn = form.querySelector("button[type=submit]");
+  const ok = document.getElementById("formOk"), err = document.getElementById("formErr");
+  ok.hidden = err.hidden = true;
+  btn.disabled = true;
+  const data = new URLSearchParams(new FormData(form));
+  data.set("lang", LANG);
+  try {
+    const res = await fetch(REQUEST_URL, { method: "POST", body: data });
+    if (!res.ok) throw new Error(res.status);
+    form.reset();
+    ok.hidden = false;
+  } catch {
+    err.hidden = false;
+  } finally {
+    btn.disabled = false;
+  }
 });
 
 // The DIGICAM logo in the top bar: glide back to the top of the page.

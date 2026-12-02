@@ -318,3 +318,23 @@ a.card__add { color: var(--ink); }
 /* Camera card: add to bag + message link */
 .card__buy { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
 .card__buy .card__msg { font-size: 12px; opacity: .8; }
+
+/* Product photos open big */
+.card__frame--photo img { cursor: zoom-in; }
+.lightbox {
+  position: fixed; inset: 0; z-index: 60;
+  background: rgba(10, 10, 10, .96);
+  display: grid; grid-template-columns: 64px 1fr 64px; align-items: center;
+  color: #fff;
+}
+.lightbox[hidden] { display: none; }
+.lightbox figure { margin: 0; display: grid; justify-items: center; gap: 14px; }
+.lightbox img { max-height: 82vh; max-width: 100%; object-fit: contain; }
+.lightbox figcaption { font-family: var(--mono, monospace); font-size: 12px; text-transform: uppercase; }
+.lightbox button { background: none; border: 0; color: #fff; cursor: pointer; font-family: var(--mono, monospace); font-size: 13px; }
+.lightbox__nav { font-size: 28px !important; height: 100%; }
+.lightbox__close { position: absolute; top: 18px; right: 22px; }
+@media (max-width: 760px) { .lightbox { grid-template-columns: 40px 1fr 40px; } }
+
+/* Hidden field that only robots fill in */
+.hp { position: absolute !important; left: -9999px !important; width: 1px; height: 1px; opacity: 0; }

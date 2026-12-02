@@ -5,12 +5,12 @@
 //  move between pages. Prices always come from the data files.
 //  Any link to "checkout.html?item=<id>" becomes an "add to bag" button.
 // ─────────────────────────────────────────────────────────────
-// ---------- Currency: the visitor picks $ or ₪ (button in the top bar, saved in the browser) ----------
+// ---------- Currency: English → dollars, Hebrew → shekels ----------
 const Money = (() => {
-  const KEY = "yt-currency";
+  // The currency follows the site language: English pays in dollars, Hebrew in shekels.
   const SYMBOL = { USD: "$", ILS: "₪" };
-  let cur = localStorage.getItem(KEY);
-  if (!SYMBOL[cur]) cur = typeof LANG !== "undefined" && LANG === "he" ? "ILS" : "USD";
+  const cur = typeof LANG !== "undefined" && LANG === "he" ? "ILS" : "USD";
+  try { localStorage.removeItem("yt-currency"); } catch {}          // old $/₪ switch choice
   // An amount priced in `base` ("USD" or "ILS"), in the visitor's currency. `item` may hold an exact priceUSD / priceILS.
   function of(amount, base, item) {
     if (amount == null) return amount;
@@ -20,8 +20,7 @@ const Money = (() => {
     return Math.round(base === "USD" ? amount * USD_TO_ILS : amount / USD_TO_ILS);
   }
   const format = n => `${SYMBOL[cur]}${n.toLocaleString("en-US")}`;
-  const set = (c, reopenBag) => { localStorage.setItem(KEY, c); if (reopenBag) sessionStorage.setItem("yt-reopen-bag", "1"); location.reload(); };
-  return { code: cur, symbol: SYMBOL[cur], of, format, set };
+  return { code: cur, symbol: SYMBOL[cur], of, format };
 })();
 
 const Cart = (() => {
@@ -99,17 +98,6 @@ const Cart = (() => {
     end.appendChild(btn);
   }
 
-  // ---------- $ / ₪ switch in the top bar ----------
-  if (end) {
-    const cb = document.createElement("button");
-    cb.type = "button";
-    cb.className = "cur";
-    cb.setAttribute("aria-label", T("Currency"));
-    cb.innerHTML = ["USD", "ILS"].map(k => `<span${k === Money.code ? ' class="is-on"' : ""}>${k === "USD" ? "$" : "₪"}</span>`).join("/");
-    cb.addEventListener("click", () => Money.set(Money.code === "USD" ? "ILS" : "USD"));
-    if (btn && btn.parentElement === end) end.insertBefore(cb, btn); else end.appendChild(cb);
-  }
-
   // ---------- Drawer ----------
   const drawer = document.createElement("div");
   drawer.className = "drawer";
@@ -125,10 +113,6 @@ const Cart = (() => {
       <p class="drawer__links"><a href="presets.html">${T("Shop presets →")}</a> <a href="shop.html#shop">${T("Shop cameras →")}</a></p>
       <ul class="drawer__list"></ul>
       <div class="drawer__foot" hidden>
-        <div class="drawer__cur" role="group" aria-label="${T("Pay in")}">
-          <span>${T("Pay in")}</span>
-          ${["ILS", "USD"].map(k => `<button type="button" data-cur="${k}" aria-pressed="${k === Money.code}">${k === "ILS" ? "₪ " + T("Shekels") : "$ " + T("Dollars")}</button>`).join("")}
-        </div>
         <div class="drawer__total"><span>${T("Total")}</span><span class="drawer__sum"></span></div>
         <p class="drawer__note"></p>
         <a class="drawer__pay" href="checkout.html">${T("Checkout")}</a>
@@ -191,9 +175,6 @@ const Cart = (() => {
   $(".drawer__keep").addEventListener("click", close);
   drawer.addEventListener("click", e => { if (e.target === drawer) close(); });
   document.addEventListener("keydown", e => { if (e.key === "Escape" && !drawer.hidden) close(); });
-  drawer.querySelectorAll(".drawer__cur button").forEach(b => b.addEventListener("click", () => {
-    if (b.dataset.cur !== Money.code) Money.set(b.dataset.cur, true);
-  }));
   $(".drawer__list").addEventListener("click", e => {
     const r = e.target.closest(".bagitem__remove");
     if (r) remove(r.dataset.id);
@@ -216,7 +197,7 @@ const Cart = (() => {
   });
 
   render();
-  if (sessionStorage.getItem("yt-reopen-bag")) { sessionStorage.removeItem("yt-reopen-bag"); if (ids.length) open(); }
+
   return { add, remove, clear, has, items, total, find, money, swapToBundle, open, close,
     onChange: f => listeners.push(f) };
 })();
