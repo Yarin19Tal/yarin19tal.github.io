@@ -33,14 +33,15 @@ const PAYPAL = {
 };
 
 // The 8 FILM CURVE presets (Capture One .copreset curve files, from CURVES.zip).
-// Before/after: photos/presets/film-curve-N-before.jpg is an untouched, straight-from-camera
-// JPEG (no edit), and film-curve-N.jpg is the same photo with that preset's exact curve points
-// applied. Replace both with real Capture One exports any time (same file names).
+// Before/after: exported from Capture One. film-curve-N-before.jpg is the RAW with no edit, and
+// film-curve-N.jpg is the same RAW with that FILM CURVE preset applied.
+// Replace both with real Capture One exports any time (same file names), then bump PHOTO_V.
+const PHOTO_V = "3";   // change after replacing the photos, so browsers load the new ones
 const PRICE = 5;    // price of one curve, in dollars
 
 const curve = (n, roman, mood, desc) => ({
   id: `film-curve-${n}`, name: `Film Curve ${roman}`, mood, desc, price: PRICE,
-  photo: `presets/film-curve-${n}-before.jpg`, afterPhoto: `presets/film-curve-${n}.jpg`, look: "", checkoutUrl: "",
+  photo: `presets/film-curve-${n}-before.jpg?v=${PHOTO_V}`, afterPhoto: `presets/film-curve-${n}.jpg?v=${PHOTO_V}`, look: "", checkoutUrl: "",
 });
 
 const PRESETS = [
