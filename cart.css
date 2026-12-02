@@ -110,3 +110,10 @@ body.bag-open { overflow: hidden; }
 }
 .drawer__panel[dir="rtl"] .bagitem__info strong,
 .drawer__panel[dir="rtl"] .bagitem__info > span { direction: ltr; unicode-bidi: plaintext; text-align: right; }
+
+/* Cameras: reservation now, the rest at pickup */
+.bagitem__price small { display: block; font-size: 11px; color: var(--mute, #777); font-weight: 400; white-space: nowrap; }
+.drawer__split { display: grid; gap: 4px; margin-top: 6px; font-size: 15px; }
+.drawer__split > div { display: flex; justify-content: space-between; }
+.drawer__split > div:first-child { font-weight: 700; }
+.drawer__panel[dir="rtl"] .drawer__split { font-family: "Heebo", "Arial Hebrew", Arial, sans-serif; }

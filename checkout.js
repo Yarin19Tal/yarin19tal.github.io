@@ -41,7 +41,7 @@ function render() {
         <p class="order__mood">${it.sub}</p>
         <button type="button" class="order__remove" data-id="${it.id}">${T("Remove")}</button>
       </div>
-      <p class="order__price">${it.was ? `<s>${money(it.was)}</s> ` : ""}${money(it.price)}</p>
+      <p class="order__price">${it.was ? `<s>${money(it.was)}</s> ` : ""}${money(it.price)}${it.kind === "camera" ? `<small dir="auto">${T("{amount} to reserve", { amount: money(it.due) })}</small>` : ""}</p>
     </li>`).join("");
 
   // Two or more single styles → offer the full set
@@ -56,18 +56,22 @@ function render() {
     const bodies = cams.filter(i => i.cam.type !== "lens"), lenses = cams.length - bodies.length;
     if (bodies.length) inc.push(T("Camera + battery + charger"));
     if (lenses) inc.push(T("A tested lens, cleaned and ready to shoot"));
+    inc.push(T("Reserve now with {amount}, pay the rest at pickup", { amount: money(cams[0].due) }));
     inc.push(T("Pickup coordinated with you by email"));
   }
   document.getElementById("included").innerHTML = inc.map(t => `<li>${t}</li>`).join("");
 
   document.getElementById("subtotal").textContent = money(Cart.total());
-  document.getElementById("total").textContent = money(Cart.total());
+  document.getElementById("total").textContent = money(Cart.dueNow());
+  document.getElementById("totalLabel").textContent = cams.length ? T("Pay now") : T("Total");
+  document.getElementById("laterRow").hidden = Cart.atPickup() === 0;
+  document.getElementById("later").textContent = money(Cart.atPickup());
   document.getElementById("shipRow").hidden = cams.length === 0;
 
   document.getElementById("termsText").textContent = T(
-    files.length && cams.length ? "I understand presets are digital files for Capture One, and camera pickup is coordinated by email."
+    files.length && cams.length ? "I understand presets are digital files for Capture One. For cameras I pay a reservation now and the rest at pickup; the reservation is refunded in full if I cancel up to {hours} hours before the agreed pickup."
     : files.length ? "I understand these are digital files for Capture One, sent by email."
-    : "I understand each camera is a used, one-of-a-kind item and pickup is coordinated by email.");
+    : "I understand I pay a reservation now and the rest at pickup. The reservation is refunded in full if I cancel up to {hours} hours before the agreed pickup.", { hours: CANCEL_HOURS });
   document.getElementById("payNote").textContent = [
     T("You'll pay on PayPal's secure page, with a PayPal account or a card."),
     files.length ? T("Your preset files are emailed to your PayPal address right after payment.") : "",
@@ -89,7 +93,7 @@ function order() {
   const cams = items.some(i => i.kind === "camera"), files = items.some(i => i.kind === "preset");
   return { items, cams, files, kind: cams && files ? "mixed" : cams ? "cameras" : "presets" };
 }
-const lineName = it => it.kind === "camera" ? `DIGICAM — ${it.name}`
+const lineName = it => it.kind === "camera" ? `DIGICAM — ${it.name} (reservation, ${money(it.price - it.due)} at pickup)`
   : `${it.name} — Capture One curve${it.id === BUNDLE.id ? "s" : ""}`;
 
 function shake() {
@@ -142,7 +146,7 @@ function setupPayPalClassic() {
     o.items.forEach((it, k) => {
       fields[`item_name_${k + 1}`] = lineName(it);
       fields[`item_number_${k + 1}`] = it.id;
-      fields[`amount_${k + 1}`] = it.price.toFixed(2);
+      fields[`amount_${k + 1}`] = (it.kind === "camera" ? it.due : it.price).toFixed(2);
       fields[`quantity_${k + 1}`] = "1";
     });
     const form = document.createElement("form");
@@ -178,7 +182,8 @@ function setupPayPal() {
       onClick: () => { if (!terms.checked) shake(); },
       createOrder: (data, actions) => {
         const o = order();
-        const value = o.items.reduce((t, i) => t + i.price, 0).toFixed(2);
+        const due = i => (i.kind === "camera" ? i.due : i.price);
+        const value = o.items.reduce((t, i) => t + due(i), 0).toFixed(2);
         return actions.order.create({
           purchase_units: [{
             description: "Yarin Tal / DIGICAM order",
@@ -187,7 +192,7 @@ function setupPayPal() {
             items: o.items.map(it => ({
               name: lineName(it).slice(0, 127), sku: it.id, quantity: "1",
               category: it.kind === "camera" ? "PHYSICAL_GOODS" : "DIGITAL_GOODS",
-              unit_amount: { currency_code: Money.code, value: it.price.toFixed(2) },
+              unit_amount: { currency_code: Money.code, value: due(it).toFixed(2) },
             })),
           }],
           application_context: { shipping_preference: "NO_SHIPPING", brand_name: "Yarin Tal" },

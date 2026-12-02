@@ -16,6 +16,8 @@
 const SHOW_CAMERAS = true;      // false = no cameras on the page, a "coming soon" note instead. true = show the list below.
 const CAMERA_CURRENCY = "₪";
 const BUY_LINK = "https://ig.me/m/digicam_il";
+const CAMERA_DEPOSIT_ILS = 100; // cameras are reserved online with this amount each; the rest is paid at pickup
+const CANCEL_HOURS = 24;         // reservation refunded in full if cancelled this many hours before the agreed pickup
 const CAMERAS_IN_BAG = true;    // true = cameras go in the bag and are paid online with PayPal
 
 const cameras = [

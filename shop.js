@@ -29,6 +29,7 @@ grid.innerHTML = onShelf.map(c => `
     <div class="card__meta"><span>${c.name}</span><span>${priceText(c)}</span></div>
     <div class="card__spec" dir="ltr">${c.spec}</div>
     ${c.condition ? `<div class="card__condition">${T("Condition {n}/10", { n: c.condition })}</div>` : ""}
+    ${!c.sold && c.price && typeof CAMERAS_IN_BAG !== "undefined" && CAMERAS_IN_BAG ? `<div class="card__deposit">${T("Reserve with {amount} · rest at pickup", { amount: Money.format(Money.of(CAMERA_DEPOSIT_ILS, "ILS")) })}</div>` : ""}
     ${buyButton(c)}
   </li>`).join("");
 

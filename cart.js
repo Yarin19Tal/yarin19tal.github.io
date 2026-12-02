@@ -33,7 +33,10 @@ const Cart = (() => {
     if (p) return { id: p.id, kind: "preset", name: T(p.name), price: Money.of(p.price, "USD", p), was: Money.of(p.was, "USD"),
       sub: p.id === BUNDLE.id ? T("All {n} Film Curves", { n: PRESETS.length }) : T("Capture One curve"), photo: p.afterPhoto || p.photo };
     const c = typeof cameras !== "undefined" ? cameras.find(c => c.id === id) : null;
-    if (c && !c.sold && c.price && typeof CAMERAS_IN_BAG !== "undefined" && CAMERAS_IN_BAG) return { id: c.id, kind: "camera", name: c.name, price: Money.of(c.price, "ILS", c), sub: `DIGICAM · ${c.spec}`, cam: c };
+    if (c && !c.sold && c.price && typeof CAMERAS_IN_BAG !== "undefined" && CAMERAS_IN_BAG) {
+      const price = Money.of(c.price, "ILS", c);
+      return { id: c.id, kind: "camera", name: c.name, price, due: Math.min(price, Money.of(CAMERA_DEPOSIT_ILS, "ILS")), sub: `DIGICAM · ${c.spec}`, cam: c };
+    }
     return null;
   }
 
@@ -51,6 +54,9 @@ const Cart = (() => {
   const items = () => ids.map(find).filter(Boolean);
   const has = id => ids.includes(id);
   const total = () => items().reduce((t, i) => t + i.price, 0);
+  // Paid online now: presets in full, cameras only the reservation. The rest is paid at pickup.
+  const dueNow = () => items().reduce((t, i) => t + (i.kind === "camera" ? i.due : i.price), 0);
+  const atPickup = () => total() - dueNow();
   const hasBundle = () => has(BUNDLE.id);
 
   // Adds an item. Returns a short message about what happened.
@@ -114,6 +120,10 @@ const Cart = (() => {
       <ul class="drawer__list"></ul>
       <div class="drawer__foot" hidden>
         <div class="drawer__total"><span>${T("Total")}</span><span class="drawer__sum"></span></div>
+        <div class="drawer__split" hidden>
+          <div><span>${T("Pay now")}</span><span class="drawer__now"></span></div>
+          <div><span>${T("At pickup")}</span><span class="drawer__later"></span></div>
+        </div>
         <p class="drawer__note"></p>
         <a class="drawer__pay" href="checkout.html">${T("Checkout")}</a>
         <button class="drawer__keep" type="button">${T("Keep shopping")}</button>
@@ -135,16 +145,20 @@ const Cart = (() => {
         ${thumb(it)}
         <div class="bagitem__info"><strong>${it.name}</strong><span>${it.sub}</span>
           <button type="button" class="bagitem__remove" data-id="${it.id}">${T("Remove")}</button></div>
-        <span class="bagitem__price">${money(it.price)}</span>
+        <span class="bagitem__price">${money(it.price)}${it.kind === "camera" ? `<small dir="auto">${T("{amount} to reserve", { amount: money(it.due) })}</small>` : ""}</span>
       </li>`).join("");
     $(".drawer__empty").hidden = n > 0;
     $(".drawer__links").hidden = n > 0;
     $(".drawer__foot").hidden = n === 0;
     $(".drawer__sum").textContent = money(total());
+    const later = atPickup();
+    $(".drawer__split").hidden = later === 0;
+    $(".drawer__now").textContent = money(dueNow());
+    $(".drawer__later").textContent = money(later);
     const cams = its.some(i => i.kind === "camera"), files = its.some(i => i.kind === "preset");
     $(".drawer__note").textContent =
-      T(cams && files ? "Presets are emailed to you; camera pickup is coordinated with you by email."
-      : cams ? "Each camera is one of a kind. We coordinate pickup with you by email."
+      T(cams && files ? "Presets are emailed to you. Cameras are reserved now and paid in full at pickup, which we coordinate by email."
+      : cams ? "Each camera is one of a kind. Reserve it now, pay the rest at pickup. We coordinate pickup with you by email."
       : "Capture One files, sent to your email after payment.");
   }
 
@@ -198,7 +212,7 @@ const Cart = (() => {
 
   render();
 
-  return { add, remove, clear, has, items, total, find, money, swapToBundle, open, close,
+  return { add, remove, clear, has, items, total, dueNow, atPickup, find, money, swapToBundle, open, close,
     onChange: f => listeners.push(f) };
 })();
 

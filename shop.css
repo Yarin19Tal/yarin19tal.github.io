@@ -338,3 +338,6 @@ a.card__add { color: var(--ink); }
 
 /* Hidden field that only robots fill in */
 .hp { position: absolute !important; left: -9999px !important; width: 1px; height: 1px; opacity: 0; }
+
+.card__deposit { font-family: var(--mono); font-size: 12px; color: var(--ink); opacity: .75; }
+.card.he .card__deposit, .card__deposit.he { font-family: "Heebo", sans-serif; }
