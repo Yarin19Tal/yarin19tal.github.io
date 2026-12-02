@@ -6,17 +6,29 @@
 //  spec   — the small line under the name
 //  price  — in shekels; leave null to show "Price on request"
 //  img    — the photo, in assets/cameras/
-//  type   — "digital" or "film" (used by the filter buttons)
+//  imgs   — optional: several photos (front, back, top…); small buttons under the photo switch between them
+//  type   — "digital", "film" or "lens" (used by the filter buttons)
 //  sold   — true to show "Sold"
 //
 //  Buying: the button opens a DM to @digicam_il on Instagram (BUY_LINK).
 // ─────────────────────────────────────────────────────────────
-const SHOW_CAMERAS = false;     // false = no cameras on the page, a "coming soon" note instead. true = show the list below.
+const SHOW_CAMERAS = true;      // false = no cameras on the page, a "coming soon" note instead. true = show the list below.
 const CAMERA_CURRENCY = "₪";
 const BUY_LINK = "https://ig.me/m/digicam_il";
 const CAMERAS_IN_BAG = false;   // true = cameras go in the bag and are paid online with PayPal
 
 const cameras = [
+  { id: "fuji-xe4", name: "Fujifilm X-E4 · silver", spec: "Body only · 26 MP APS-C · X-mount · tilting screen", price: 3500, type: "digital",
+    imgs: ["assets/cameras/fuji-xe4-front.jpg", "assets/cameras/fuji-xe4-back.jpg", "assets/cameras/fuji-xe4-top.jpg", "assets/cameras/fuji-xe4-bottom.jpg"] },
+  { id: "sony-rx100v", name: "Sony RX100 V", spec: "20 MP 1-inch · 24–70mm f/1.8–2.8 · 4K video", price: 2400, type: "digital",
+    imgs: ["assets/cameras/sony-rx100v-front.jpg", "assets/cameras/sony-rx100v-back.jpg", "assets/cameras/sony-rx100v-side.jpg"] },
+  { id: "fuji-xf27", name: "Fujinon XF 27mm f/2.8 R WR", spec: "Pancake lens · weather resistant · X-mount", price: 1000, type: "lens",
+    img: "assets/cameras/fuji-27mm.jpg" },
+];
+cameras.forEach(c => { if (c.imgs && !c.img) c.img = c.imgs[0]; });   // the first photo is the main one
+
+// Earlier stock (sold / not on the shelf). Move a line back up into the list above to show it again.
+const pastCameras = [
   { id: "sony-tx7",               name: "Sony Cyber-shot TX7",     spec: "Like new · case, charger & battery included", price: 850, type: "digital", img: "assets/cameras/sony-tx7.jpg" },
   { id: "canon-a720",             name: "Canon PowerShot A720 IS", spec: "8 MP · 6× zoom · optical viewfinder", price: null, type: "digital", img: "assets/cameras/canon-a720.jpg" },
   { id: "nikon-coolpix-red",      name: "Nikon Coolpix · red",     spec: "7× wide zoom",                    price: null, type: "digital", img: "assets/cameras/nikon-coolpix-red.jpg" },

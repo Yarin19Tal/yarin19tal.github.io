@@ -1,7 +1,7 @@
 // Shop page: camera grid + filters. The camera list is in cameras-data.js, the bag in cart.js.
 
 const grid = document.getElementById("grid");
-const priceText = c => (c.price ? `${CAMERA_CURRENCY}${c.price}` : "Price on request");
+const priceText = c => (c.price ? `${CAMERA_CURRENCY}${c.price.toLocaleString("en-US")}` : "Price on request");
 const buyButton = c => {
   if (c.sold) return `<button class="card__add" type="button" disabled>${T("Sold out")}</button>`;
   if (CAMERAS_IN_BAG && c.price) return `<button class="card__add" type="button" data-id="${c.id}">${T("Add to bag")}</button>`;
@@ -23,10 +23,21 @@ grid.innerHTML = onShelf.map(c => `
       ${c.sold ? `<span class="card__badge card__badge--sold">${T("Sold")}</span>` : c.badge ? `<span class="card__badge">${T(c.badge)}</span>` : ""}
       ${c.img ? `<img src="${c.img}" alt="${c.name}" loading="lazy">` : cameraSVG(c)}
     </div>
+    ${c.imgs && c.imgs.length > 1 ? `<div class="card__views" role="group" aria-label="${c.name} photos">${c.imgs.map((src, i) =>
+      `<button type="button" data-src="${src}" aria-pressed="${i === 0}" aria-label="Photo ${i + 1}"><img src="${src}" alt="" loading="lazy"></button>`).join("")}</div>` : ""}
     <div class="card__meta"><span>${c.name}</span><span>${priceText(c)}</span></div>
     <div class="card__spec">${c.spec}</div>
     ${buyButton(c)}
   </li>`).join("");
+
+// Several photos: the small buttons under a card swap its main photo
+grid.addEventListener("click", e => {
+  const b = e.target.closest(".card__views button");
+  if (!b) return;
+  const card = b.closest(".card");
+  card.querySelector(".card__frame img").src = b.dataset.src;
+  card.querySelectorAll(".card__views button").forEach(x => x.setAttribute("aria-pressed", x === b));
+});
 
 // Filters — a filter with no cameras in it is hidden
 document.querySelectorAll(".filters button").forEach(btn => {
