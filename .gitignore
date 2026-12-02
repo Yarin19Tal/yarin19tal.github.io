@@ -8,3 +8,7 @@ PAYPAL-SETUP.md
 
 # Paid preset files — never upload these
 /presets/
+
+# Order-email worker (deployed to Cloudflare, not part of the site) and its setup notes
+order-emails/
+EMAIL-SETUP.md

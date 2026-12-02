@@ -103,8 +103,8 @@ const HE = {
   "Couldn't send right now. Please email {to} directly.": "לא הצלחנו לשלוח כרגע. אפשר לשלוח מייל ישירות ל-{to}.",
 
   // ---------- DIGICAM shop ----------
-  "Digital cameras, pocket digicams & lenses. Every one cleaned, tested and shot before it ships.":
-    "מצלמות דיגיטליות, דיג'יקאמים קטנים ועדשות. כל אחת מנוקה, נבדקת ומצלמת לפני שהיא יוצאת אליכם.",
+  "Digital cameras, pocket digicams & lenses. Every one cleaned, tested and shot before it reaches you.":
+    "מצלמות דיגיטליות, דיג'יקאמים קטנים ועדשות. כל אחת מנוקה, נבדקת ומצלמת לפני שהיא מגיעה אליכם.",
   "Fresh 35mm stock, spare batteries and SD cards that actually fit a 2004 camera. Bundled with every order if you ask.":
     "פילם 35 מ\"מ טרי, סוללות רזרביות וכרטיסי SD שבאמת מתאימים למצלמה מ-2004. אפשר לצרף לכל הזמנה, רק תבקשו.",
   "Color 200 — 36 exp": "פילם צבע 200 — 36 פריימים",

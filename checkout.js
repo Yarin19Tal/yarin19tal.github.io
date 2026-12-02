@@ -129,7 +129,9 @@ function setupPayPalClassic() {
       lc: LANG === "he" ? "he_IL" : "en_US",
       return: `${here}thanks.html?paid=paypal&order=${o.kind}`,
       cancel_return: location.href,
+      custom: `${LANG}|${o.kind}`,            // read by the order-emails worker: email language + order type
     };
+    if (PAYPAL.notifyUrl) fields.notify_url = PAYPAL.notifyUrl;
     o.items.forEach((it, k) => {
       fields[`item_name_${k + 1}`] = lineName(it);
       fields[`item_number_${k + 1}`] = it.id;

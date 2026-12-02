@@ -25,6 +25,10 @@ const USD_TO_ILS = 3.0;
 const PAYPAL = {
   merchantId: "2W26GBG2ABNTN",
   clientId: "",
+  // notifyUrl : the address of the order-emails worker (Cloudflare), ending in /ipn.
+  //             PayPal tells it about every payment, and it emails the buyer a confirmation
+  //             with a receipt. Empty = PayPal's own receipt only.
+  notifyUrl: "https://order-emails.yarintal80.workers.dev/ipn",
   currency: "USD",          // not used any more: PayPal is charged in the currency the visitor picked ($ or ₪)
 };
 
