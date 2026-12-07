@@ -54,6 +54,59 @@ async function shrink(file, max, quality = 0.86) {
   const data = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result.split(",")[1]); fr.readAsDataURL(blob); });
   return { data, url: URL.createObjectURL(blob), w, h };
 }
+// ---------- Studio background for camera photos ----------
+// Cuts the camera out of the photo (AI model, runs in this browser) and puts it on the
+// same light studio background with a soft shadow as the other cameras: 1600x1200 JPEG.
+const STUDIO_KEY = "yt-admin-studio";
+const studioOn = () => localStorage.getItem(STUDIO_KEY) !== "off";
+const cutouts = {};   // path -> cut-out canvas of a new photo, so ⟳ can turn the camera but not the background
+let bgLib = null;
+async function cutout(file) {
+  if (!bgLib) bgLib = import("https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.7.0/+esm");
+  const { removeBackground } = await bgLib;
+  const small = await shrink(file, 1600, 0.95);                       // smaller input = faster cut-out
+  const cut = await removeBackground(await (await fetch(small.url)).blob(), { output: { format: "image/png" } });
+  const bmp = await createImageBitmap(cut);
+  const t = document.createElement("canvas"); t.width = bmp.width; t.height = bmp.height;
+  const tc = t.getContext("2d"); tc.drawImage(bmp, 0, 0);
+  const a = tc.getImageData(0, 0, t.width, t.height).data;            // find the camera's edges
+  let x0 = t.width, y0 = t.height, x1 = -1, y1 = -1;
+  for (let y = 0; y < t.height; y++) for (let x = 0; x < t.width; x++) {
+    if (a[(y * t.width + x) * 4 + 3] > 20) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  }
+  if (x1 < 0) throw new Error("no subject");
+  const c = document.createElement("canvas"); c.width = x1 - x0 + 1; c.height = y1 - y0 + 1;
+  c.getContext("2d").drawImage(t, -x0, -y0);
+  return c;
+}
+function rotateCanvas(src) {   // 90° clockwise
+  const c = document.createElement("canvas"); c.width = src.height; c.height = src.width;
+  const ctx = c.getContext("2d"); ctx.translate(c.width, 0); ctx.rotate(Math.PI / 2); ctx.drawImage(src, 0, 0);
+  return c;
+}
+async function toImg(c, quality = 0.88) {
+  const blob = await new Promise(r => c.toBlob(r, "image/jpeg", quality));
+  const data = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result.split(",")[1]); fr.readAsDataURL(blob); });
+  return { data, url: URL.createObjectURL(blob), w: c.width, h: c.height };
+}
+function compose(cut) {
+  const W = 1600, H = 1200, k = Math.min(W * 0.66 / cut.width, H * 0.66 / cut.height);
+  const w = Math.round(cut.width * k), h = Math.round(cut.height * k), x = Math.round((W - w) / 2), y = Math.round((H - h) / 2);
+  const c = document.createElement("canvas"); c.width = W; c.height = H;
+  const ctx = c.getContext("2d"); ctx.imageSmoothingQuality = "high";
+  const g = ctx.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, Math.hypot(W, H) / 2);
+  g.addColorStop(0, "rgb(237,236,231)"); g.addColorStop(0.8, "rgb(233,232,227)"); g.addColorStop(1, "rgb(226,225,220)");
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  // Soft shadows: draw the cut-out off-canvas so only its shadow lands on the picture.
+  for (const [blur, dy, op] of [[90, 30, 0.3], [24, 8, 0.25]]) {
+    ctx.save();
+    ctx.shadowColor = `rgba(40,35,30,${op})`; ctx.shadowBlur = blur; ctx.shadowOffsetX = W * 2; ctx.shadowOffsetY = dy;
+    ctx.drawImage(cut, x - W * 2, y, w, h);
+    ctx.restore();
+  }
+  ctx.drawImage(cut, x, y, w, h);
+  return toImg(c);
+}
 function addFile(path, img) { files[path] = { data: img.data, url: img.url }; removed.delete(path); }
 function dropFile(path) {
   if (files[path]) delete files[path];
@@ -230,6 +283,7 @@ function cameraCard(c, i, list) {
         <div class="pic__tools">
           <button type="button" data-pic="first" title="להפוך לראשית" ${k === 0 ? "disabled" : ""}>★</button>
           <button type="button" data-pic="left" title="הזזה" ${k === pics.length - 1 ? "disabled" : ""}>←</button>
+          <button type="button" data-pic="rot" title="סיבוב">⟳</button>
           <button type="button" data-pic="del" title="מחיקה">✕</button>
         </div></div>`).join("")}
       <label class="addpic">+ הוספת תמונות<input type="file" accept="image/*" multiple data-addpics></label>
@@ -248,6 +302,7 @@ function renderCameras() {
     </div></div>
     <h2>על המדף</h2>
     <p class="hint">הסדר כאן הוא הסדר באתר. תמונות מוקטנות אוטומטית. התמונה הראשונה היא הראשית.</p>
+    <label class="check"><input type="checkbox" id="studioBg" ${studioOn() ? "checked" : ""}> רקע סטודיו אוטומטי לתמונות חדשות (מוריד את הרקע ושם את המצלמה על רקע בהיר עם צל, כמו שאר המצלמות)</label>
     <div class="row"><button type="button" class="btn" id="addCamera">+ מצלמה חדשה</button></div>
     ${site.cameras.map((c, i) => cameraCard(c, i, "cameras")).join("") || `<p class="hint">אין מצלמות על המדף.</p>`}
     <h2>מלאי ישן</h2>
@@ -259,6 +314,7 @@ $("#panel-cameras").addEventListener("input", e => {
   const t = e.target;
   if (t.id === "deposit" || t.id === "cancelHours") { site.shop[t.id] = t.value === "" ? undefined : Number(t.value); return; }
   if (t.id === "showCameras") { site.shop.showCameras = t.checked; return; }
+  if (t.id === "studioBg") { localStorage.setItem(STUDIO_KEY, t.checked ? "on" : "off"); return; }
   const card = t.closest(".card[data-list]");
   if (!card || !t.dataset.k) return;
   const c = site[card.dataset.list][+card.dataset.i];
@@ -291,6 +347,7 @@ $("#panel-cameras").addEventListener("click", e => {
   } else if (pic) {
     const imgs = c.imgs && c.imgs.length ? c.imgs : (c.img ? [c.img] : []);
     const k = +e.target.closest(".pic").dataset.k;
+    if (pic === "rot") { rotatePic(c, imgs, k); return; }
     if (pic === "first") imgs.unshift(imgs.splice(k, 1)[0]);
     else if (pic === "left") [imgs[k], imgs[k + 1]] = [imgs[k + 1], imgs[k]];
     else if (pic === "del") { if (!confirm("למחוק את התמונה?")) return; dropFile(imgs.splice(k, 1)[0]); }
@@ -299,21 +356,48 @@ $("#panel-cameras").addEventListener("click", e => {
   renderCameras(); updateSaveBar();
 });
 
+// ⟳ on a camera photo: a new studio photo turns the camera only; any other photo turns as a whole.
+async function rotatePic(c, imgs, k) {
+  const path = imgs[k].replace(/\?.*$/, "");
+  try {
+    let img, newPath = path;
+    if (cutouts[path]) { cutouts[path] = rotateCanvas(cutouts[path]); img = await compose(cutouts[path]); }
+    else {
+      const bmp = await createImageBitmap(await (await fetch(imgSrc(imgs[k]))).blob());
+      const src = document.createElement("canvas"); src.width = bmp.width; src.height = bmp.height;
+      src.getContext("2d").drawImage(bmp, 0, 0);
+      img = await toImg(rotateCanvas(src));
+      if (!files[path]) { dropFile(imgs[k]); newPath = path.replace(/(-r\d{6}-[a-z0-9]{4})?\.jpg$/i, `-r${stamp()}.jpg`); }   // new name so phones don't show the old cached photo
+    }
+    addFile(newPath, img);
+    imgs[k] = newPath; c.imgs = imgs; delete c.img;
+  } catch (err) { console.warn(err); toast("לא הצלחתי לסובב את התמונה.", true); }
+  renderCameras(); updateSaveBar();
+}
+
 $("#panel-cameras").addEventListener("change", async e => {
   if (!e.target.matches("[data-addpics]")) return;
   const card = e.target.closest(".card[data-list]");
   const c = site[card.dataset.list][+card.dataset.i];
   const base = slug(c.name || c.id);
-  toast("מכין את התמונות…", false, 2000);
+  const useStudio = studioOn();
+  toast(useStudio ? "מעצב את התמונות עם רקע סטודיו… בפעם הראשונה זה לוקח כחצי דקה." : "מכין את התמונות…", false, useStudio ? 30000 : 2000);
   for (const f of e.target.files) {
     try {
-      const img = await shrink(f, 1600);
+      let img;
+      if (useStudio) {
+        try { const cut = await cutout(f); img = await compose(cut); var cutFor = cut; }
+        catch (err) { console.warn(err); img = await shrink(f, 1600); toast(`לא הצלחתי להוריד את הרקע ב-${f.name}, נשמרה התמונה המקורית.`, true, 6000); }
+      } else img = await shrink(f, 1600);
       const path = `assets/cameras/${base}-${stamp()}.jpg`;
       addFile(path, img);
+      if (useStudio && cutFor) cutouts[path] = cutFor;
+      cutFor = null;
       c.imgs = (c.imgs && c.imgs.length ? c.imgs : (c.img ? [c.img] : [])).concat(path);
       delete c.img;
     } catch { toast(`לא הצלחתי לקרוא את ${f.name}. נסה JPEG או PNG.`, true); }
   }
+  if (useStudio) toast("התמונות מוכנות. בדוק אותן לפני השמירה.", false, 4000);
   renderCameras(); updateSaveBar();
 });
 

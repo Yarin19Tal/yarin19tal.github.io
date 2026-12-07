@@ -8,41 +8,47 @@
 // ---------- Currency: English → dollars, Hebrew → shekels ----------
 const Money = (() => {
   // The currency follows the site language: English pays in dollars, Hebrew in shekels.
+  // Cameras are always in shekels (see Cart.code below).
   const SYMBOL = { USD: "$", ILS: "₪" };
-  const cur = typeof LANG !== "undefined" && LANG === "he" ? "ILS" : "USD";
+  const langCur = typeof LANG !== "undefined" && LANG === "he" ? "ILS" : "USD";
   try { localStorage.removeItem("yt-currency"); } catch {}          // old $/₪ switch choice
   // An amount priced in `base` ("USD" or "ILS"), in the visitor's currency. `item` may hold an exact priceUSD / priceILS.
-  function of(amount, base, item) {
+  function of(amount, base, item, cur = langCur) {
     if (amount == null) return amount;
     const exact = item && item[cur === "USD" ? "priceUSD" : "priceILS"];
     if (exact) return exact;
     if (base === cur) return amount;
     return Math.round(base === "USD" ? amount * USD_TO_ILS : amount / USD_TO_ILS);
   }
-  const format = n => `${SYMBOL[cur]}${n.toLocaleString("en-US")}`;
-  return { code: cur, symbol: SYMBOL[cur], of, format };
+  const format = (n, cur = langCur) => `${SYMBOL[cur]}${n.toLocaleString("en-US")}`;
+  const ils = n => format(of(n, "ILS", null, "ILS"), "ILS");      // a camera price, always in shekels
+  return { code: langCur, symbol: SYMBOL[langCur], of, format, ils };
 })();
 
 const Cart = (() => {
   const KEY = "yt-bag";
-  const money = Money.format;
+  // Cameras are sold only in shekels, so a bag with a camera is paid in shekels (presets too).
+  const isCamera = id => typeof cameras !== "undefined" && cameras.some(c => c.id === id);
+  const code = () => (ids.some(isCamera) ? "ILS" : Money.code);
+  const money = n => Money.format(n, code());
 
   // Look up a product by id: presets, the bundle, or a camera.
   function find(id) {
+    const cur = code();
     const p = typeof findProduct === "function" ? findProduct(id) : null;
-    if (p) return { id: p.id, kind: "preset", name: T(p.name), price: Money.of(p.price, "USD", p), was: Money.of(p.was, "USD"),
+    if (p) return { id: p.id, kind: "preset", name: T(p.name), price: Money.of(p.price, "USD", p, cur), was: Money.of(p.was, "USD", null, cur),
       sub: p.id === BUNDLE.id ? T("All {n} Film Curves", { n: PRESETS.length }) : T("Capture One curve"), photo: p.afterPhoto || p.photo };
     const c = typeof cameras !== "undefined" ? cameras.find(c => c.id === id) : null;
     if (c && !c.sold && c.price && typeof CAMERAS_IN_BAG !== "undefined" && CAMERAS_IN_BAG) {
-      const price = Money.of(c.price, "ILS", c);
-      return { id: c.id, kind: "camera", name: c.name, price, due: Math.min(price, Money.of(CAMERA_DEPOSIT_ILS, "ILS")), sub: `DIGICAM · ${c.spec}`, cam: c };
+      const price = Money.of(c.price, "ILS", c, "ILS");
+      return { id: c.id, kind: "camera", name: c.name, price, due: Math.min(price, CAMERA_DEPOSIT_ILS), sub: `DIGICAM · ${c.spec}`, cam: c };
     }
     return null;
   }
 
   let ids = [];
   try { ids = JSON.parse(localStorage.getItem(KEY)) || []; } catch {}
-  ids = [...new Set(ids)].filter(find);
+  ids = [...new Set(ids)].filter(id => find(id));
 
   const listeners = [];
   const save = () => {
@@ -212,7 +218,7 @@ const Cart = (() => {
 
   render();
 
-  return { add, remove, clear, has, items, total, dueNow, atPickup, find, money, swapToBundle, open, close,
+  return { add, remove, clear, has, items, total, dueNow, atPickup, find, money, code, swapToBundle, open, close,
     onChange: f => listeners.push(f) };
 })();
 

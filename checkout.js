@@ -85,6 +85,9 @@ document.getElementById("orderList").addEventListener("click", e => {
 });
 document.getElementById("upsell").addEventListener("click", () => Cart.swapToBundle());
 Cart.onChange(render);
+// PayPal is loaded in one currency. If the bag switches between $ and ₪ (a camera added or removed), reload.
+const startCurrency = Cart.code();
+Cart.onChange(() => { if (Cart.code() !== startCurrency) location.reload(); });
 render();
 
 // What goes to PayPal, and where they come back to.
@@ -133,7 +136,7 @@ function setupPayPalClassic() {
     const fields = {
       cmd: "_cart", upload: "1",
       business: PAYPAL.merchantId,
-      currency_code: Money.code,
+      currency_code: Cart.code(),
       no_shipping: "1",                    // no address: cameras are picked up, presets are emailed
       no_note: "1",
       charset: "utf-8",
@@ -170,7 +173,7 @@ function setupPayPal() {
   box.hidden = false;
 
   const s = document.createElement("script");
-  s.src = `https://www.paypal.com/sdk/js?client-id=${encodeURIComponent(PAYPAL.clientId)}&currency=${Money.code}&intent=capture&components=buttons&locale=${LANG === "he" ? "he_IL" : "en_US"}`;
+  s.src = `https://www.paypal.com/sdk/js?client-id=${encodeURIComponent(PAYPAL.clientId)}&currency=${Cart.code()}&intent=capture&components=buttons&locale=${LANG === "he" ? "he_IL" : "en_US"}`;
   s.onerror = () => { msg.textContent = T("PayPal couldn't load. Refresh the page, or email me to order."); };
   s.onload = () => {
     paypal.Buttons({
@@ -187,12 +190,12 @@ function setupPayPal() {
         return actions.order.create({
           purchase_units: [{
             description: "Yarin Tal / DIGICAM order",
-            amount: { currency_code: Money.code, value,
-              breakdown: { item_total: { currency_code: Money.code, value } } },
+            amount: { currency_code: Cart.code(), value,
+              breakdown: { item_total: { currency_code: Cart.code(), value } } },
             items: o.items.map(it => ({
               name: lineName(it).slice(0, 127), sku: it.id, quantity: "1",
               category: it.kind === "camera" ? "PHYSICAL_GOODS" : "DIGITAL_GOODS",
-              unit_amount: { currency_code: Money.code, value: due(it).toFixed(2) },
+              unit_amount: { currency_code: Cart.code(), value: due(it).toFixed(2) },
             })),
           }],
           application_context: { shipping_preference: "NO_SHIPPING", brand_name: "Yarin Tal" },

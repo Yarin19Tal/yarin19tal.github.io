@@ -1,7 +1,7 @@
 // Shop page: camera grid + filters. The camera list is in cameras-data.js, the bag in cart.js.
 
 const grid = document.getElementById("grid");
-const priceText = c => (c.price ? Money.format(Money.of(c.price, "ILS", c)) : T("Price on request"));
+const priceText = c => (c.price ? Money.ils(c.price) : T("Price on request"));
 const buyButton = c => {
   if (c.sold) return `<button class="card__add" type="button" disabled>${T("Sold out")}</button>`;
   const msg = `<a class="card__add card__msg" href="${BUY_LINK}" target="_blank" rel="noopener">${T("Message to buy →")}</a>`;
@@ -29,7 +29,7 @@ grid.innerHTML = onShelf.map(c => `
     <div class="card__meta"><span>${c.name}</span><span>${priceText(c)}</span></div>
     <div class="card__spec" dir="ltr">${c.spec}</div>
     ${c.condition ? `<div class="card__condition">${T("Condition {n}/10", { n: c.condition })}</div>` : ""}
-    ${!c.sold && c.price && typeof CAMERAS_IN_BAG !== "undefined" && CAMERAS_IN_BAG ? `<div class="card__deposit">${T("Reserve with {amount} · rest at pickup", { amount: Money.format(Money.of(CAMERA_DEPOSIT_ILS, "ILS")) })}</div>` : ""}
+    ${!c.sold && c.price && typeof CAMERAS_IN_BAG !== "undefined" && CAMERAS_IN_BAG ? `<div class="card__deposit">${T("Reserve with {amount} · rest at pickup", { amount: Money.ils(CAMERA_DEPOSIT_ILS) })}</div>` : ""}
     ${buyButton(c)}
   </li>`).join("");
 
