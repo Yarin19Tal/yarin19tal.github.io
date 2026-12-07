@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="admin.css?v=20261207c">
+  <link rel="stylesheet" href="admin.css?v=20261207d">
 </head>
 <body>
   <header class="top">
@@ -52,7 +52,19 @@
     <button type="button" class="btn" id="save" disabled>שמירה ופרסום באתר</button>
   </div>
   <div class="toast" id="toast" role="status" hidden></div>
+  <!-- Big photo -->
+  <div class="zoom" id="zoom" hidden title="לחיצה לסגירה"><img id="zoomImg" alt=""><button type="button" class="zoom__close" aria-label="סגירה">✕</button></div>
+  <!-- Progress popup -->
+  <div class="prog" id="prog" hidden>
+    <div class="prog__box" role="dialog" aria-modal="true" aria-labelledby="progTitle">
+      <h2 id="progTitle">מעלה תמונות</h2>
+      <p class="prog__step" id="progStep" aria-live="polite"></p>
+      <div class="prog__bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progBar"><span id="progFill"></span></div>
+      <div class="prog__nums"><strong id="progPct" dir="ltr">0%</strong><span id="progTime"></span></div>
+      <button type="button" class="btn btn--ghost" id="progClose" hidden>סגירה</button>
+    </div>
+  </div>
 
-  <script src="admin.js?v=20261207c"></script>
+  <script src="admin.js?v=20261207d"></script>
 </body>
 </html>

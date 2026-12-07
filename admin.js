@@ -22,6 +22,26 @@ function toast(text, isError = false, ms = 4000) {
   clearTimeout(toast.timer);
   toast.timer = setTimeout(() => (t.hidden = true), ms);
 }
+// Like api(), but reports how much of the request has been sent: onUp(fraction 0..1).
+function apiUpload(path, body, onUp) {
+  return new Promise((resolve, reject) => {
+    const x = new XMLHttpRequest();
+    x.open("POST", API + path);
+    x.setRequestHeader("Content-Type", "application/json");
+    const token = localStorage.getItem(TOKEN_KEY);
+    if (token) x.setRequestHeader("Authorization", "Bearer " + token);
+    x.upload.onprogress = e => { if (e.lengthComputable) onUp(e.loaded / e.total); };
+    x.upload.onload = () => onUp(1);
+    x.onerror = () => reject(new Error("אין חיבור לאינטרנט"));
+    x.onload = () => {
+      let data = {}; try { data = JSON.parse(x.responseText); } catch {}
+      if (x.status === 401) { localStorage.removeItem(TOKEN_KEY); showLogin("החיבור פג. צריך להיכנס שוב."); return reject(new Error("login")); }
+      if (x.status < 200 || x.status >= 300) return reject(new Error(data.error || `שגיאה ${x.status}`));
+      resolve(data);
+    };
+    x.send(body);
+  });
+}
 async function api(path, opts = {}) {
   const token = localStorage.getItem(TOKEN_KEY);
   const res = await fetch(API + path, {
@@ -54,6 +74,48 @@ async function shrink(file, max, quality = 0.86) {
   const data = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result.split(",")[1]); fr.readAsDataURL(blob); });
   return { data, url: URL.createObjectURL(blob), w, h };
 }
+// ---------- Progress popup: a 0–100% bar, time so far and time left ----------
+const Prog = (() => {
+  let t0 = 0, pct = 0, timer = null, creep = null, closeable = false;
+  const mmss = ms => { const s = Math.max(0, Math.round(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
+  function draw() {
+    const p = Math.min(100, Math.max(0, pct));
+    $("#progFill").style.width = p + "%";
+    $("#progBar").setAttribute("aria-valuenow", Math.floor(p));
+    $("#progPct").textContent = Math.floor(p) + "%";
+    const el = Date.now() - t0;
+    const left = p >= 100 ? null : p > 3 ? el * (100 - p) / p : null;
+    $("#progTime").textContent = `עבר ${mmss(el)}` + (p >= 100 ? ` · סה״כ ${mmss(el)}` : left != null ? ` · נותר בערך ${mmss(left)} · סה״כ בערך ${mmss(el + left)}` : " · מחשב זמן…");
+  }
+  function open(title, step = "") {
+    t0 = Date.now(); pct = 0; closeable = false;
+    $("#prog").classList.remove("is-done", "is-error");
+    $("#progTitle").textContent = title; $("#progStep").textContent = step;
+    $("#progClose").hidden = true; $("#prog").hidden = false;
+    clearInterval(timer); timer = setInterval(draw, 250); draw();
+  }
+  // Set the bar. `step` is the line under the title.
+  function set(p, step) { stopCreep(); pct = Math.max(pct, p); if (step != null) $("#progStep").textContent = step; draw(); }
+  // Move slowly from the current point toward `to` over about `ms` (for steps that give no progress of their own).
+  function toward(to, ms, step) {
+    stopCreep(); if (step != null) $("#progStep").textContent = step;
+    const from = pct, start = Date.now();
+    creep = setInterval(() => { const k = Math.min(1, (Date.now() - start) / ms); pct = Math.max(pct, from + (to - from) * (k < 1 ? k * 0.95 : 0.95 + 0.05 * (1 - Math.exp(-(Date.now() - start - ms) / ms)))); draw(); }, 200);
+  }
+  function stopCreep() { clearInterval(creep); creep = null; }
+  // Let the person close the popup while the work goes on.
+  function allowClose(label = "סגירה (ממשיך ברקע)") { closeable = true; $("#progClose").textContent = label; $("#progClose").hidden = false; }
+  function done(step, autoCloseMs = 2500) {
+    stopCreep(); pct = 100; $("#prog").classList.add("is-done"); $("#progStep").textContent = step; draw(); clearInterval(timer);
+    allowClose("סגירה");
+    if (autoCloseMs) setTimeout(close, autoCloseMs);
+  }
+  function fail(step) { stopCreep(); clearInterval(timer); $("#prog").classList.add("is-error"); $("#progStep").textContent = step; allowClose("סגירה"); }
+  function close() { stopCreep(); clearInterval(timer); $("#prog").hidden = true; }
+  $("#progClose").addEventListener("click", close);
+  return { open, set, toward, done, fail, close, allowClose, get pct() { return pct; } };
+})();
+
 // ---------- Studio background for camera photos ----------
 // Cuts the camera out of the photo (AI model, runs in this browser) and puts it on the
 // same light studio background with a soft shadow as the other cameras: 1600x1200 JPEG.
@@ -61,11 +123,34 @@ const STUDIO_KEY = "yt-admin-studio";
 const studioOn = () => localStorage.getItem(STUDIO_KEY) !== "off";
 const cutouts = {};   // path -> cut-out canvas of a new photo, so ⟳ can turn the camera but not the background
 let bgLib = null;
-async function cutout(file) {
+let modelReady = false;   // the cut-out model is downloaded once per visit
+// onP(fraction 0..1, words) reports how far this photo is.
+async function cutout(file, onP = () => {}) {
   if (!bgLib) bgLib = import("https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.7.0/+esm");
   const { removeBackground } = await bgLib;
   const small = await shrink(file, 1600, 0.95);                       // smaller input = faster cut-out
-  const cut = await removeBackground(await (await fetch(small.url)).blob(), { output: { format: "image/png" } });
+  const dl = {};                                                       // model download: bytes per file
+  const first = !modelReady;
+  const work = first ? 0.75 : 0.1;                                     // share of this photo that is downloading
+  onP(0.02, first ? "מוריד את כלי הסרת הרקע (פעם אחת)…" : "מסיר את הרקע…");
+  let creepT = null;
+  const startCut = () => { if (creepT) return; const s0 = Date.now(); creepT = setInterval(() => onP(work + (0.97 - work) * Math.min(1, (Date.now() - s0) / 5000), "מסיר את הרקע…"), 200); };
+  if (!first) startCut();
+  let cut;
+  try {
+    cut = await removeBackground(await (await fetch(small.url)).blob(), {
+      output: { format: "image/png" },
+      progress: (key, cur, total) => {
+        if (!key.startsWith("fetch:") || !total) return;
+        dl[key] = [cur, total];
+        const v = Object.values(dl), got = v.reduce((t, x) => t + x[0], 0), all = v.reduce((t, x) => t + x[1], 0);
+        onP(0.02 + (work - 0.02) * (got / all), `מוריד את כלי הסרת הרקע (פעם אחת)… ${Math.round(got / 1048576)} מתוך ${Math.round(all / 1048576)} MB`);
+        if (got >= all) startCut();
+      },
+    });
+  } finally { clearInterval(creepT); }
+  modelReady = true;
+  onP(0.98, "מעצב רקע וצל…");
   const bmp = await createImageBitmap(cut);
   const t = document.createElement("canvas"); t.width = bmp.width; t.height = bmp.height;
   const tc = t.getContext("2d"); tc.drawImage(bmp, 0, 0);
@@ -225,29 +310,44 @@ $("#save").addEventListener("click", async () => {
       remove: [...removed],
       message: "Update site content from admin",
     };
-    const r = await api("/save", { method: "POST", body: JSON.stringify(payload) });
+    const body = JSON.stringify(payload);
+    const mb = body.length / 1048576;
+    Prog.open("שומר ומפרסם באתר", "שולח לשרת…");
+    // 0–45%: sending · 45–55%: saving on GitHub · 55–100%: until the change shows on the site
+    const r = await apiUpload("/save", body, fr => {
+      if (fr < 1) Prog.set(45 * fr, `שולח לשרת… ${(mb * fr).toFixed(1)} מתוך ${mb.toFixed(1)} MB`);
+      else Prog.toward(55, 4000 + mb * 1500, "שומר ב-GitHub…");
+    });
+    Prog.set(55);
+    Prog.allowClose();
     site = clean;
     site.updated = r.updated;
     original = JSON.stringify(site);
     files = {}; removed = new Set();
     renderAll(); updateSaveBar();
-    toast("נשמר! השינויים יופיעו באתר תוך דקה-שתיים.", false, 6000);
     watchLive(r.updated);
   } catch (err) {
-    if (err.message !== "login") toast("השמירה נכשלה: " + err.message, true, 10000);
+    if (err.message === "login") Prog.close();
+    else Prog.fail("השמירה נכשלה: " + err.message + ". השינויים לא נמחקו, אפשר לנסות שוב.");
     updateSaveBar();
   }
 });
 
 // After saving: check the live site until the new content is there.
 async function watchLive(updated) {
-  for (let i = 0; i < 30; i++) {
-    await new Promise(r => setTimeout(r, 10000));
+  Prog.toward(98, 75000, "נשמר. האתר מתעדכן (בדרך כלל דקה-שתיים)…");
+  for (let i = 0; i < 60; i++) {
+    await new Promise(r => setTimeout(r, 5000));
     try {
       const txt = await (await fetch("https://yarintal.com/data/site.js?check=" + Date.now(), { cache: "no-store" })).text();
-      if (txt.includes(`"updated": "${updated}"`)) { toast("השינויים כבר באתר ✓", false, 6000); return; }
+      if (txt.includes(`"updated": "${updated}"`)) {
+        if ($("#prog").hidden) toast("השינויים כבר באתר ✓", false, 6000);
+        else Prog.done("השינויים כבר באתר ✓", 0);
+        return;
+      }
     } catch {}
   }
+  Prog.done("נשמר. האתר עוד מתעדכן, רענן אותו בעוד כמה דקות.", 0);
 }
 
 // =====================================================================
@@ -381,14 +481,20 @@ $("#panel-cameras").addEventListener("change", async e => {
   const c = site[card.dataset.list][+card.dataset.i];
   const base = slug(c.name || c.id);
   const useStudio = studioOn();
-  toast(useStudio ? "מעצב את התמונות עם רקע סטודיו… בפעם הראשונה זה לוקח כחצי דקה." : "מכין את התמונות…", false, useStudio ? 30000 : 2000);
-  for (const f of e.target.files) {
+  const list = [...e.target.files], n = list.length;
+  Prog.open(n > 1 ? `מעלה ${n} תמונות` : "מעלה תמונה");
+  let fails = 0;
+  for (const [i, f] of list.entries()) {
+    const head = n > 1 ? `תמונה ${i + 1} מתוך ${n}: ` : "";
+    const onP = (fr, words) => Prog.set((i + fr) / n * 100, head + words);
     try {
       let img;
+      onP(0.01, "קורא את התמונה…");
       if (useStudio) {
-        try { const cut = await cutout(f); img = await compose(cut); var cutFor = cut; }
-        catch (err) { console.warn(err); img = await shrink(f, 1600); toast(`לא הצלחתי להוריד את הרקע ב-${f.name}, נשמרה התמונה המקורית.`, true, 6000); }
+        try { const cut = await cutout(f, onP); img = await compose(cut); var cutFor = cut; }
+        catch (err) { console.warn(err); img = await shrink(f, 1600); fails++; }
       } else img = await shrink(f, 1600);
+      onP(1, "מוכנה");
       const path = `assets/cameras/${base}-${stamp()}.jpg`;
       addFile(path, img);
       if (useStudio && cutFor) cutouts[path] = cutFor;
@@ -397,8 +503,9 @@ $("#panel-cameras").addEventListener("change", async e => {
       delete c.img;
     } catch { toast(`לא הצלחתי לקרוא את ${f.name}. נסה JPEG או PNG.`, true); }
   }
-  if (useStudio) toast("התמונות מוכנות. בדוק אותן לפני השמירה.", false, 4000);
+  e.target.value = "";
   renderCameras(); updateSaveBar();
+  Prog.done((fails ? `ב-${fails} תמונות לא הצלחתי להוריד את הרקע, נשמרו המקוריות. ` : "") + "התמונות מוכנות. בדוק אותן ולחץ \"שמירה ופרסום באתר\".", fails ? 0 : 3000);
 });
 
 // =====================================================================
@@ -410,7 +517,7 @@ let photoFilter = "all";
 
 function photoCard(p, i) {
   return `<div class="ph${p._new ? " is-new" : ""}" data-i="${i}">
-    <img src="${esc(imgSrc("photos/thumbs/" + p.file))}" alt="" loading="lazy">
+    <img src="${esc(imgSrc("photos/thumbs/" + p.file))}" data-full="${esc(imgSrc("photos/" + p.file))}" alt="" loading="lazy">
     <div class="ph__tools">
       <button type="button" data-act="top" title="לראש הרשימה">⇡ לראש</button>
       <button type="button" data-act="up" title="אחורה">↑</button>
@@ -441,11 +548,15 @@ function renderPhotos() {
 async function addPhotos(list) {
   const imgsIn = [...list].filter(f => f.type.startsWith("image/") || /\.(jpe?g|png|heic|webp)$/i.test(f.name));
   if (!imgsIn.length) return;
-  toast(`מכין ${imgsIn.length} תמונות…`, false, 3000);
+  const n = imgsIn.length;
+  Prog.open(n > 1 ? `מעלה ${n} תמונות` : "מעלה תמונה");
   const added = [];
-  for (const f of imgsIn) {
+  for (const [i, f] of imgsIn.entries()) {
+    const head = n > 1 ? `תמונה ${i + 1} מתוך ${n}: ` : "";
     try {
+      Prog.set(i / n * 100, head + "מקטין לגודל אתר…");
       const full = await shrink(f, 2000);
+      Prog.set((i + 0.6) / n * 100, head + "מכין תמונה קטנה לגלריה…");
       const thumb = await shrink(f, 900, 0.82);
       const file = `photo-${stamp()}.jpg`;
       addFile(`photos/${file}`, full);
@@ -455,6 +566,7 @@ async function addPhotos(list) {
   }
   site.photos.unshift(...added);
   renderPhotos(); updateSaveBar();
+  Prog.done(`${added.length} תמונות מוכנות. מלא מקום וקטגוריה ולחץ "שמירה ופרסום באתר".`);
 }
 
 $("#panel-photos").addEventListener("change", e => {
@@ -552,13 +664,16 @@ $("#panel-presets").addEventListener("change", async e => {
   if (!which || !e.target.files[0]) return;
   const c = site.presets.curves[+e.target.closest("[data-c]").dataset.c];
   try {
+    Prog.open("מעלה תמונה", "מקטין לגודל אתר…");
     const img = await shrink(e.target.files[0], 1800);
+    Prog.set(60, "מכין תמונה קטנה…");
     const name = `film-curve-${c.n}${which === "before" ? "-before" : ""}.jpg`;
     addFile(`photos/presets/${name}`, img);
     if (which === "after") addFile(`photos/thumbs/presets/film-curve-${c.n}.jpg`, await shrink(e.target.files[0], 600));
     site.presets.photoV = String((parseInt(site.presets.photoV, 10) || 1) + 1);   // browsers load the new photos
     renderPresets(); updateSaveBar();
-  } catch { toast("לא הצלחתי לקרוא את התמונה. נסה JPEG או PNG.", true); }
+    Prog.done("התמונה מוכנה. לחץ \"שמירה ופרסום באתר\".");
+  } catch { Prog.fail("לא הצלחתי לקרוא את התמונה. נסה JPEG או PNG."); }
 });
 
 // =====================================================================
@@ -617,3 +732,15 @@ $("#panel-texts").addEventListener("click", e => {
 
 // ---------- Go ----------
 if (localStorage.getItem(TOKEN_KEY)) start(); else showLogin();
+
+// =====================================================================
+// Click a photo to see it big
+// =====================================================================
+document.addEventListener("click", e => {
+  const img = e.target.closest(".pic img, .ph img");
+  if (!img) return;
+  $("#zoomImg").src = img.dataset.full || img.src;
+  $("#zoom").hidden = false;
+});
+$("#zoom").addEventListener("click", () => { $("#zoom").hidden = true; $("#zoomImg").removeAttribute("src"); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("#zoom").hidden) $("#zoom").click(); });
