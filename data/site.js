@@ -51,8 +51,8 @@ window.SITE = {
    "price": 700,
    "type": "digital",
    "imgs": [
-    "assets/cameras/nikon-coolpix-black-261207-yb07.jpg",
-    "assets/cameras/nikon-coolpix-black-261207-8tf8.jpg"
+    "assets/cameras/nikon-coolpix-black-261207-yb07-c.jpg",
+    "assets/cameras/nikon-coolpix-black-261207-8tf8-c.jpg"
    ],
    "condition": 8
   },
@@ -63,9 +63,9 @@ window.SITE = {
    "price": 750,
    "type": "digital",
    "imgs": [
-    "assets/cameras/sony-cyber-shot-tx7-261207-148u.jpg",
-    "assets/cameras/sony-cyber-shot-tx7-261207-678g.jpg",
-    "assets/cameras/sony-cyber-shot-tx7-261207-vv47.jpg"
+    "assets/cameras/sony-cyber-shot-tx7-261207-148u-c.jpg",
+    "assets/cameras/sony-cyber-shot-tx7-261207-678g-c.jpg",
+    "assets/cameras/sony-cyber-shot-tx7-261207-vv47-c.jpg"
    ],
    "condition": 9
   }

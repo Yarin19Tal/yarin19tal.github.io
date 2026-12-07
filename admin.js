@@ -153,15 +153,100 @@ async function cutout(file, onP = () => {}) {
   onP(0.98, "מעצב רקע וצל…");
   const bmp = await createImageBitmap(cut);
   const t = document.createElement("canvas"); t.width = bmp.width; t.height = bmp.height;
-  const tc = t.getContext("2d"); tc.drawImage(bmp, 0, 0);
-  const a = tc.getImageData(0, 0, t.width, t.height).data;            // find the camera's edges
-  let x0 = t.width, y0 = t.height, x1 = -1, y1 = -1;
-  for (let y = 0; y < t.height; y++) for (let x = 0; x < t.width; x++) {
-    if (a[(y * t.width + x) * 4 + 3] > 20) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
-  }
-  if (x1 < 0) throw new Error("no subject");
+  t.getContext("2d").drawImage(bmp, 0, 0);
+  return cropToSubject(straighten(cropToSubject(t)));
+}
+// Crop a cut-out to the camera itself, ignoring stray specks the cut-out left behind,
+// so the camera ends up exactly in the middle of the picture.
+function cropToSubject(t) {
+  const w = t.width, h = t.height, a = t.getContext("2d").getImageData(0, 0, w, h).data;
+  const cols = new Uint32Array(w), rows = new Uint32Array(h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (a[(y * w + x) * 4 + 3] > 128) { cols[x]++; rows[y]++; }
+  const edge = (arr) => { const min = Math.max(2, Math.max(...arr) * 0.01); let i0 = arr.findIndex(v => v >= min), i1 = arr.length - 1; while (i1 > 0 && arr[i1] < min) i1--; return [i0, i1]; };
+  const [x0, x1] = edge(cols), [y0, y1] = edge(rows);
+  if (x0 < 0 || x1 <= x0 || y1 <= y0) throw new Error("no subject");
   const c = document.createElement("canvas"); c.width = x1 - x0 + 1; c.height = y1 - y0 + 1;
   c.getContext("2d").drawImage(t, -x0, -y0);
+  return c;
+}
+// Find the camera body and leave out thin parts like a wrist strap: shrink the shape until
+// thin parts disappear, keep the biggest piece, grow it back. Works on a small copy for speed.
+// Returns { mask, sw, sh, k (small/full scale), box: {x0,y0,x1,y1} in full-size pixels }.
+function findBody(src) {
+  const k = Math.min(1, 400 / Math.max(src.width, src.height));
+  const sw = Math.max(1, Math.round(src.width * k)), sh = Math.max(1, Math.round(src.height * k));
+  const sc = document.createElement("canvas"); sc.width = sw; sc.height = sh;
+  sc.getContext("2d").drawImage(src, 0, 0, sw, sh);
+  const a = sc.getContext("2d").getImageData(0, 0, sw, sh).data;
+  const on = new Uint8Array(sw * sh);
+  for (let i = 0; i < on.length; i++) on[i] = a[i * 4 + 3] > 128 ? 1 : 0;
+  const r = Math.max(1, Math.round(Math.max(sw, sh) * 0.03));
+  // all = true: keep a pixel only if its whole square is on (shrink). all = false: if any is on (grow).
+  const pass = (m, all, horiz) => {
+    const out = new Uint8Array(sw * sh), n = horiz ? sw : sh, lines = horiz ? sh : sw;
+    for (let l = 0; l < lines; l++) {
+      const at = i => horiz ? l * sw + i : i * sw + l;
+      const pre = new Int32Array(n + 1);
+      for (let i = 0; i < n; i++) pre[i + 1] = pre[i] + m[at(i)];
+      for (let i = 0; i < n; i++) {
+        const lo = i - r, hi = i + r, sum = pre[Math.min(n, hi + 1)] - pre[Math.max(0, lo)];
+        out[at(i)] = all ? (lo >= 0 && hi < n && sum === 2 * r + 1 ? 1 : 0) : (sum > 0 ? 1 : 0);
+      }
+    }
+    return out;
+  };
+  const shrunk = pass(pass(on, true, true), true, false);
+  // Biggest connected piece of what is left.
+  const lab = new Int32Array(sw * sh); let bestLab = 0, bestN = 0, cur = 0;
+  for (let i = 0; i < shrunk.length; i++) {
+    if (!shrunk[i] || lab[i]) continue;
+    cur++; let n = 0; const st = [i]; lab[i] = cur;
+    while (st.length) {
+      const j = st.pop(); n++;
+      const x = j % sw, y = (j - x) / sw;
+      for (const q of [x > 0 ? j - 1 : -1, x < sw - 1 ? j + 1 : -1, y > 0 ? j - sw : -1, y < sh - 1 ? j + sw : -1])
+        if (q >= 0 && shrunk[q] && !lab[q]) { lab[q] = cur; st.push(q); }
+    }
+    if (n > bestN) { bestN = n; bestLab = cur; }
+  }
+  let mask;
+  if (!bestN) mask = on;                                               // nothing thick: use the whole shape
+  else {
+    const piece = new Uint8Array(sw * sh);
+    for (let i = 0; i < piece.length; i++) piece[i] = lab[i] === bestLab ? 1 : 0;
+    const grown = pass(pass(piece, false, true), false, false);
+    mask = new Uint8Array(sw * sh);
+    for (let i = 0; i < mask.length; i++) mask[i] = grown[i] & on[i];
+  }
+  let x0 = sw, y0 = sh, x1 = -1, y1 = -1;
+  for (let y = 0; y < sh; y++) for (let x = 0; x < sw; x++) if (mask[y * sw + x]) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  if (x1 < 0) return { mask, sw, sh, k, box: { x0: 0, y0: 0, x1: src.width, y1: src.height } };
+  return { mask, sw, sh, k, box: { x0: x0 / k, y0: y0 / k, x1: (x1 + 1) / k, y1: (y1 + 1) / k } };
+}
+// Level a tilted camera: find the turn (up to 20°) that fits it in the tightest box, and turn it by that.
+function straighten(src) {
+  const w = src.width, h = src.height;
+  const { mask, sw, sh, k } = findBody(src);                          // the body only, so a strap doesn't confuse it
+  const on = (x, y) => x >= 0 && y >= 0 && x < sw && y < sh && mask[y * sw + x];
+  const pts = [];
+  for (let y = 0; y < sh; y++) for (let x = 0; x < sw; x++)
+    if (on(x, y) && (!on(x - 1, y) || !on(x + 1, y) || !on(x, y - 1) || !on(x, y + 1))) pts.push(x / k, y / k);   // outline only
+  let best = 0, bestArea = Infinity;
+  for (let d = -20; d <= 20; d += 0.25) {
+    const r = d * Math.PI / 180, co = Math.cos(r), si = Math.sin(r);
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    for (let i = 0; i < pts.length; i += 2) {
+      const X = pts[i] * co - pts[i + 1] * si, Y = pts[i] * si + pts[i + 1] * co;
+      if (X < x0) x0 = X; if (X > x1) x1 = X; if (Y < y0) y0 = Y; if (Y > y1) y1 = Y;
+    }
+    const area = (x1 - x0) * (y1 - y0);
+    if (area < bestArea - 1e-6 || (Math.abs(area - bestArea) < 1e-6 && Math.abs(d) < Math.abs(best))) { bestArea = area; best = d; }
+  }
+  if (Math.abs(best) < 0.5 || Math.abs(best) >= 19.9) return src;   // already straight, or not a clear box shape
+  const r = best * Math.PI / 180, co = Math.abs(Math.cos(r)), si = Math.abs(Math.sin(r));
+  const c = document.createElement("canvas"); c.width = Math.ceil(w * co + h * si); c.height = Math.ceil(w * si + h * co);
+  const ctx = c.getContext("2d"); ctx.imageSmoothingQuality = "high";
+  ctx.translate(c.width / 2, c.height / 2); ctx.rotate(r); ctx.drawImage(src, -w / 2, -h / 2);
   return c;
 }
 function rotateCanvas(src) {   // 90° clockwise
@@ -175,8 +260,15 @@ async function toImg(c, quality = 0.88) {
   return { data, url: URL.createObjectURL(blob), w: c.width, h: c.height };
 }
 function compose(cut) {
-  const W = 1600, H = 1200, k = Math.min(W * 0.66 / cut.width, H * 0.66 / cut.height);
-  const w = Math.round(cut.width * k), h = Math.round(cut.height * k), x = Math.round((W - w) / 2), y = Math.round((H - h) / 2);
+  // Size and center by the camera body (a strap may run off the edge), like the other cameras.
+  const b = findBody(cut).box, bw = b.x1 - b.x0, bh = b.y1 - b.y0;
+  const W = 1600, H = 1200, m = 0.04;                                 // m: margin kept free at the edges
+  const kBody = Math.min(W * 0.66 / bw, H * 0.66 / bh);
+  const kAll = Math.min(W * (1 - 2 * m) / cut.width, H * (1 - 2 * m) / cut.height);
+  const k = Math.max(kBody * 0.8, Math.min(kBody, kAll));             // shrink a little so a strap fits, not too much
+  const w = Math.round(cut.width * k), h = Math.round(cut.height * k);
+  // The body always sits in the middle; a long strap may run off the edge.
+  const x = Math.round(W / 2 - (b.x0 + bw / 2) * k), y = Math.round(H / 2 - (b.y0 + bh / 2) * k);
   const c = document.createElement("canvas"); c.width = W; c.height = H;
   const ctx = c.getContext("2d"); ctx.imageSmoothingQuality = "high";
   const g = ctx.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, Math.hypot(W, H) / 2);
