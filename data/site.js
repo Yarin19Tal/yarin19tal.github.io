@@ -1,6 +1,6 @@
 // Site content, edited from admin.html. Keep this exact shape: one line "window.SITE = {...};"
 window.SITE = {
- "updated": "2026-12-07T09:18:22.740Z",
+ "updated": "2026-12-07T09:42:56.370Z",
  "texts": {},
  "shop": {
   "showCameras": true,
