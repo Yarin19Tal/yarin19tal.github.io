@@ -242,3 +242,4 @@ a:focus-visible, button:focus-visible { outline: 3px solid currentColor; outline
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
 }
+.footer .footer__admin { opacity: .4; font-size: 11px; }
