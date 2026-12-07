@@ -234,9 +234,21 @@ const LANG = (() => {
   try { return localStorage.getItem("yt-lang") === "he" ? "he" : "en"; } catch { return "en"; }
 })();
 
-// T("English text") → the Hebrew from HE when Hebrew is on and the text is listed; otherwise the English.
+// Texts changed in admin.html (data/site.js → SITE.texts): { "English original": { en: "...", he: "..." } }
+const EN = {};
+(() => {
+  const ov = (window.SITE && window.SITE.texts) || {};
+  for (const [k, v] of Object.entries(ov)) {
+    if (v && v.he) HE[k] = v.he;
+    if (v && v.en && v.en !== k) EN[k] = v.en;
+  }
+})();
+
+// T("English text") → the Hebrew from HE when Hebrew is on and the text is listed; otherwise the English
+// (or its replacement from admin.html).
 function T(text, vars) {
-  let s = LANG === "he" && Object.prototype.hasOwnProperty.call(HE, text) ? HE[text] : text;
+  const dict = LANG === "he" ? HE : EN;
+  let s = Object.prototype.hasOwnProperty.call(dict, text) ? dict[text] : text;
   if (vars) s = s.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m));
   return s;
 }
@@ -256,22 +268,23 @@ function T(text, vars) {
     document.head.appendChild(font);
   }
 
+  const DICT = LANG === "he" ? HE : EN;
   function translate(el) {
     if (SKIP.has(el.tagName.toUpperCase()) || el.classList.contains("lang")) return;
     const ph = el.getAttribute("placeholder");      // example text inside a form field
-    if (ph && HE[norm(ph)]) { el.setAttribute("placeholder", HE[norm(ph)]); el.dir = "rtl"; }
+    if (ph && DICT[norm(ph)]) { el.setAttribute("placeholder", DICT[norm(ph)]); if (LANG === "he") el.dir = "rtl"; }
     if (el.tagName === "INPUT") return;
     if (el.children.length) {                    // a sentence with a link or bold inside
       const html = norm(el.innerHTML);
-      if (HE[html]) { el.innerHTML = HE[html]; return; }
+      if (DICT[html]) { el.innerHTML = DICT[html]; return; }
     }
     for (const node of [...el.childNodes]) {
       if (node.nodeType === 1) translate(node);
       else if (node.nodeType === 3) {
         const t = norm(node.nodeValue);
-        if (t && HE[t]) {
+        if (t && DICT[t]) {
           const lead = /^\s/.test(node.nodeValue) ? " " : "", tail = /\s$/.test(node.nodeValue) ? " " : "";
-          node.nodeValue = lead + HE[t] + tail;
+          node.nodeValue = lead + DICT[t] + tail;
         }
       }
     }
@@ -315,6 +328,8 @@ function T(text, vars) {
       translate(document.body);
       markHebrew();
       root.classList.remove("i18n-pending");
+    } else if (Object.keys(EN).length) {
+      translate(document.body);                  // English texts changed in admin.html
     }
     addToggle();
   });

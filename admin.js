@@ -1,0 +1,535 @@
+// Admin page: log in with a code from email, edit the site content, save.
+// Saving sends everything to the order-emails worker, which commits it to GitHub;
+// GitHub Pages publishes it about a minute later.
+const API = "https://order-emails.yarintal80.workers.dev/admin";
+const TOKEN_KEY = "yt-admin-token";
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+let site = null;          // content being edited
+let original = "";        // JSON of the content as loaded, to know if something changed
+let files = {};           // new photos waiting to be saved: path → { data (base64), url (preview) }
+let removed = new Set();  // photo files to delete on save
+let HE = {};              // the site's built-in Hebrew texts (from i18n.js)
+
+// ---------- Small helpers ----------
+function toast(text, isError = false, ms = 4000) {
+  const t = $("#toast");
+  t.textContent = text;
+  t.classList.toggle("is-error", isError);
+  t.hidden = false;
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => (t.hidden = true), ms);
+}
+async function api(path, opts = {}) {
+  const token = localStorage.getItem(TOKEN_KEY);
+  const res = await fetch(API + path, {
+    ...opts,
+    headers: { "Content-Type": "application/json", ...(token ? { Authorization: "Bearer " + token } : {}) },
+  });
+  const data = await res.json().catch(() => ({}));
+  if (res.status === 401) { localStorage.removeItem(TOKEN_KEY); showLogin("החיבור פג. צריך להיכנס שוב."); throw new Error("login"); }
+  if (!res.ok) throw new Error(data.error || `שגיאה ${res.status}`);
+  return data;
+}
+const slug = s => String(s).toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40) || "item";
+const stamp = () => new Date().toISOString().slice(2, 10).replace(/-/g, "") + "-" + Math.random().toString(36).slice(2, 6);
+const imgSrc = path => {
+  const bare = path.replace(/\?.*$/, "");
+  return files[bare] ? files[bare].url : (path.includes("?") ? path : `${path}?t=${encodeURIComponent(site?.updated || "")}`);
+};
+
+// Shrink a photo in the browser: JPEG, longest side `max` pixels. Returns { data (base64), url, w, h }.
+async function shrink(file, max, quality = 0.86) {
+  const bmp = await createImageBitmap(file, { imageOrientation: "from-image" });
+  const k = Math.min(1, max / Math.max(bmp.width, bmp.height));
+  const w = Math.round(bmp.width * k), h = Math.round(bmp.height * k);
+  const c = document.createElement("canvas");
+  c.width = w; c.height = h;
+  const ctx = c.getContext("2d");
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(bmp, 0, 0, w, h);
+  const blob = await new Promise(r => c.toBlob(r, "image/jpeg", quality));
+  const data = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result.split(",")[1]); fr.readAsDataURL(blob); });
+  return { data, url: URL.createObjectURL(blob), w, h };
+}
+function addFile(path, img) { files[path] = { data: img.data, url: img.url }; removed.delete(path); }
+function dropFile(path) {
+  if (files[path]) delete files[path];
+  else removed.add(path.replace(/\?.*$/, ""));
+}
+
+// ---------- Login ----------
+function showLogin(msg = "") {
+  $("#login").hidden = false;
+  $("#app").hidden = $("#savebar").hidden = $("#logout").hidden = true;
+  $("#loginMsg").textContent = msg;
+}
+async function sendCode() {
+  $("#loginMsg").classList.remove("is-error");
+  $("#loginMsg").textContent = "שולח…";
+  try {
+    await api("/code", { method: "POST", body: "{}" });
+    $("#codeForm").hidden = false;
+    $("#sendCode").hidden = true;
+    $("#loginMsg").textContent = "הקוד נשלח למייל. בדוק גם בספאם.";
+    $("#code").focus();
+  } catch (err) {
+    $("#loginMsg").classList.add("is-error");
+    $("#loginMsg").textContent = err.message === "Too many codes this hour. Try again later." ? "נשלחו יותר מדי קודים בשעה האחרונה. נסה שוב מאוחר יותר." : "לא הצלחתי לשלוח קוד: " + err.message;
+  }
+}
+$("#sendCode").addEventListener("click", sendCode);
+$("#resend").addEventListener("click", sendCode);
+$("#codeForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const msg = $("#loginMsg");
+  msg.classList.remove("is-error");
+  msg.textContent = "בודק…";
+  try {
+    const r = await api("/verify", { method: "POST", body: JSON.stringify({ code: $("#code").value }) });
+    if (!r.ok) {
+      msg.classList.add("is-error");
+      msg.textContent = r.error === "wrong" ? "הקוד לא נכון. נסה שוב." : "הקוד פג תוקף. שלח קוד חדש.";
+      return;
+    }
+    localStorage.setItem(TOKEN_KEY, r.token);
+    $("#code").value = "";
+    start();
+  } catch (err) {
+    msg.classList.add("is-error");
+    msg.textContent = err.message;
+  }
+});
+$("#logout").addEventListener("click", () => {
+  if (changed() && !confirm("יש שינויים שלא נשמרו. לצאת בכל זאת?")) return;
+  localStorage.removeItem(TOKEN_KEY);
+  location.reload();
+});
+
+// ---------- Load ----------
+async function loadHE() {
+  try {
+    const src = await (await fetch("i18n.js?t=" + Date.now())).text();
+    const a = src.indexOf("const HE = {") + 11, b = src.indexOf("\n};", a) + 2;
+    HE = new Function("return (" + src.slice(a, b) + ")")();
+  } catch { HE = {}; }
+}
+async function start() {
+  $("#login").hidden = true;
+  $("#app").hidden = $("#savebar").hidden = $("#logout").hidden = false;
+  $("#saveInfo").textContent = "טוען…";
+  try {
+    const [r] = await Promise.all([api("/load"), loadHE()]);
+    site = r.site;
+    site.texts = site.texts || {};
+    site.shop = site.shop || {};
+    original = JSON.stringify(site);
+    files = {}; removed = new Set();
+    renderAll();
+    updateSaveBar();
+  } catch (err) {
+    if (err.message !== "login") toast("הטעינה נכשלה: " + err.message, true, 8000);
+  }
+}
+
+// ---------- Tabs ----------
+document.querySelectorAll(".tabs button").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll(".tabs button").forEach(x => x.setAttribute("aria-selected", x === b));
+  document.querySelectorAll(".panel").forEach(p => (p.hidden = p.id !== "panel-" + b.dataset.tab));
+}));
+function renderAll() { renderCameras(); renderPhotos(); renderPresets(); renderTexts(); }
+
+// ---------- Save bar ----------
+const changed = () => site && (JSON.stringify(site) !== original || Object.keys(files).length || removed.size);
+function updateSaveBar() {
+  const c = changed();
+  $("#savebar").classList.toggle("has-changes", !!c);
+  $("#save").disabled = !c;
+  $("#saveInfo").textContent = c ? `יש שינויים שלא נשמרו${Object.keys(files).length ? ` · ${Object.keys(files).length} תמונות חדשות` : ""}` : "הכל שמור";
+}
+document.addEventListener("input", e => { if (e.target.closest(".app")) setTimeout(updateSaveBar); });
+document.addEventListener("change", e => { if (e.target.closest(".app")) setTimeout(updateSaveBar); });
+window.addEventListener("beforeunload", e => { if (changed()) { e.preventDefault(); e.returnValue = ""; } });
+
+$("#discard").addEventListener("click", () => {
+  if (!changed() || !confirm("לבטל את כל השינויים שלא נשמרו?")) return;
+  site = JSON.parse(original);
+  files = {}; removed = new Set();
+  renderAll(); updateSaveBar();
+});
+
+$("#save").addEventListener("click", async () => {
+  const btn = $("#save");
+  btn.disabled = true;
+  $("#saveInfo").textContent = "שומר…";
+  try {
+    const clean = JSON.parse(JSON.stringify(site, (k, v) => (k === "_new" ? undefined : v)));   // drop editor-only marks
+    const payload = {
+      site: clean,
+      files: Object.entries(files).map(([path, f]) => ({ path, data: f.data })),
+      remove: [...removed],
+      message: "Update site content from admin",
+    };
+    const r = await api("/save", { method: "POST", body: JSON.stringify(payload) });
+    site = clean;
+    site.updated = r.updated;
+    original = JSON.stringify(site);
+    files = {}; removed = new Set();
+    renderAll(); updateSaveBar();
+    toast("נשמר! השינויים יופיעו באתר תוך דקה-שתיים.", false, 6000);
+    watchLive(r.updated);
+  } catch (err) {
+    if (err.message !== "login") toast("השמירה נכשלה: " + err.message, true, 10000);
+    updateSaveBar();
+  }
+});
+
+// After saving: check the live site until the new content is there.
+async function watchLive(updated) {
+  for (let i = 0; i < 30; i++) {
+    await new Promise(r => setTimeout(r, 10000));
+    try {
+      const txt = await (await fetch("https://yarintal.com/data/site.js?check=" + Date.now(), { cache: "no-store" })).text();
+      if (txt.includes(`"updated": "${updated}"`)) { toast("השינויים כבר באתר ✓", false, 6000); return; }
+    } catch {}
+  }
+}
+
+// =====================================================================
+// Cameras
+// =====================================================================
+const TYPES = { digital: "מצלמה דיגיטלית", film: "מצלמת פילם", lens: "עדשה" };
+
+function cameraCard(c, i, list) {
+  const pics = c.imgs && c.imgs.length ? c.imgs : (c.img ? [c.img] : []);
+  return `<div class="card${c._new ? " is-new" : ""}" data-list="${list}" data-i="${i}">
+    <div class="card__head">
+      <strong>${esc(c.name || "מצלמה חדשה")}</strong>
+      ${list === "cameras"
+        ? `<button type="button" class="btn btn--small btn--ghost" data-act="up" ${i === 0 ? "disabled" : ""}>↑</button>
+           <button type="button" class="btn btn--small btn--ghost" data-act="down" ${i === site.cameras.length - 1 ? "disabled" : ""}>↓</button>
+           <button type="button" class="btn btn--small btn--ghost" data-act="archive">העברה למלאי ישן</button>`
+        : `<button type="button" class="btn btn--small btn--ghost" data-act="restore">החזרה למדף</button>`}
+      <button type="button" class="btn btn--small btn--danger" data-act="delete">מחיקה</button>
+    </div>
+    <div class="fields">
+      <label class="field">שם (באנגלית)<input dir="ltr" data-k="name" value="${esc(c.name)}"></label>
+      <label class="field field--wide">שורת פרטים (באנגלית)<input dir="ltr" data-k="spec" value="${esc(c.spec)}"></label>
+      <label class="field">מחיר בשקלים<input type="number" min="0" step="1" dir="ltr" data-k="price" value="${c.price ?? ""}" placeholder="ריק = מחיר לפי בקשה"></label>
+      <label class="field">מחיר מדויק בדולרים (לא חובה)<input type="number" min="0" step="1" dir="ltr" data-k="priceUSD" value="${c.priceUSD ?? ""}" placeholder="אוטומטי לפי שער 3.0"></label>
+      <label class="field">מצב (1–10)<input type="number" min="1" max="10" step="1" dir="ltr" data-k="condition" value="${c.condition ?? ""}"></label>
+      <label class="field">סוג<select data-k="type">${Object.entries(TYPES).map(([k, v]) => `<option value="${k}" ${c.type === k ? "selected" : ""}>${v}</option>`).join("")}</select></label>
+      <label class="check"><input type="checkbox" data-k="sold" ${c.sold ? "checked" : ""}> נמכרה (מוצג "Sold")</label>
+    </div>
+    <div class="pics">
+      ${pics.map((p, k) => `<div class="pic" data-k="${k}">
+        ${k === 0 ? `<span class="pic__main">ראשית</span>` : ""}
+        <img src="${esc(imgSrc(p))}" alt="">
+        <div class="pic__tools">
+          <button type="button" data-pic="first" title="להפוך לראשית" ${k === 0 ? "disabled" : ""}>★</button>
+          <button type="button" data-pic="left" title="הזזה" ${k === pics.length - 1 ? "disabled" : ""}>←</button>
+          <button type="button" data-pic="del" title="מחיקה">✕</button>
+        </div></div>`).join("")}
+      <label class="addpic">+ הוספת תמונות<input type="file" accept="image/*" multiple data-addpics></label>
+    </div>
+  </div>`;
+}
+
+function renderCameras() {
+  const s = site.shop;
+  $("#panel-cameras").innerHTML = `
+    <h2>הגדרות החנות</h2>
+    <div class="card"><div class="fields">
+      <label class="check"><input type="checkbox" id="showCameras" ${s.showCameras !== false ? "checked" : ""}> להציג מצלמות בעמוד DIGICAM</label>
+      <label class="field">דמי שריון למצלמה (₪)<input type="number" min="0" step="1" dir="ltr" id="deposit" value="${s.deposit ?? 100}"></label>
+      <label class="field">ביטול עם החזר עד (שעות לפני האיסוף)<input type="number" min="0" step="1" dir="ltr" id="cancelHours" value="${s.cancelHours ?? 24}"></label>
+    </div></div>
+    <h2>על המדף</h2>
+    <p class="hint">הסדר כאן הוא הסדר באתר. תמונות מוקטנות אוטומטית. התמונה הראשונה היא הראשית.</p>
+    <div class="row"><button type="button" class="btn" id="addCamera">+ מצלמה חדשה</button></div>
+    ${site.cameras.map((c, i) => cameraCard(c, i, "cameras")).join("") || `<p class="hint">אין מצלמות על המדף.</p>`}
+    <h2>מלאי ישן</h2>
+    <p class="hint">מצלמות שלא מוצגות באתר. אפשר להחזיר אותן למדף.</p>
+    ${(site.pastCameras || []).map((c, i) => cameraCard(c, i, "pastCameras")).join("") || `<p class="hint">ריק.</p>`}`;
+}
+
+$("#panel-cameras").addEventListener("input", e => {
+  const t = e.target;
+  if (t.id === "deposit" || t.id === "cancelHours") { site.shop[t.id] = t.value === "" ? undefined : Number(t.value); return; }
+  if (t.id === "showCameras") { site.shop.showCameras = t.checked; return; }
+  const card = t.closest(".card[data-list]");
+  if (!card || !t.dataset.k) return;
+  const c = site[card.dataset.list][+card.dataset.i];
+  const k = t.dataset.k;
+  if (t.type === "checkbox") { if (t.checked) c[k] = true; else delete c[k]; }
+  else if (t.type === "number") { if (t.value === "") { if (k === "price") c.price = null; else delete c[k]; } else c[k] = Number(t.value); }
+  else c[k] = t.value;
+  if (k === "name") card.querySelector(".card__head strong").textContent = t.value || "מצלמה חדשה";
+});
+$("#panel-cameras").addEventListener("change", e => { if (e.target.id === "showCameras") site.shop.showCameras = e.target.checked; });
+
+$("#panel-cameras").addEventListener("click", e => {
+  if (e.target.id === "addCamera") {
+    site.cameras.unshift({ id: "cam-" + stamp(), name: "", spec: "", price: null, condition: 9, type: "digital", imgs: [], _new: true });
+    renderCameras(); updateSaveBar();
+    $("#panel-cameras .card[data-list='cameras'] input[data-k='name']").focus();
+    return;
+  }
+  const card = e.target.closest(".card[data-list]");
+  if (!card) return;
+  const list = site[card.dataset.list], i = +card.dataset.i, c = list[i];
+  const act = e.target.dataset.act, pic = e.target.dataset.pic;
+  if (act === "up" || act === "down") { const j = act === "up" ? i - 1 : i + 1; [list[i], list[j]] = [list[j], list[i]]; }
+  else if (act === "archive") { site.pastCameras = site.pastCameras || []; site.pastCameras.unshift(list.splice(i, 1)[0]); }
+  else if (act === "restore") { site.cameras.push(list.splice(i, 1)[0]); }
+  else if (act === "delete") {
+    if (!confirm(`למחוק את "${c.name || "המצלמה"}" ואת התמונות שלה?`)) return;
+    (c.imgs || (c.img ? [c.img] : [])).forEach(dropFile);
+    list.splice(i, 1);
+  } else if (pic) {
+    const imgs = c.imgs && c.imgs.length ? c.imgs : (c.img ? [c.img] : []);
+    const k = +e.target.closest(".pic").dataset.k;
+    if (pic === "first") imgs.unshift(imgs.splice(k, 1)[0]);
+    else if (pic === "left") [imgs[k], imgs[k + 1]] = [imgs[k + 1], imgs[k]];
+    else if (pic === "del") { if (!confirm("למחוק את התמונה?")) return; dropFile(imgs.splice(k, 1)[0]); }
+    c.imgs = imgs; delete c.img;
+  } else return;
+  renderCameras(); updateSaveBar();
+});
+
+$("#panel-cameras").addEventListener("change", async e => {
+  if (!e.target.matches("[data-addpics]")) return;
+  const card = e.target.closest(".card[data-list]");
+  const c = site[card.dataset.list][+card.dataset.i];
+  const base = slug(c.name || c.id);
+  toast("מכין את התמונות…", false, 2000);
+  for (const f of e.target.files) {
+    try {
+      const img = await shrink(f, 1600);
+      const path = `assets/cameras/${base}-${stamp()}.jpg`;
+      addFile(path, img);
+      c.imgs = (c.imgs && c.imgs.length ? c.imgs : (c.img ? [c.img] : [])).concat(path);
+      delete c.img;
+    } catch { toast(`לא הצלחתי לקרוא את ${f.name}. נסה JPEG או PNG.`, true); }
+  }
+  renderCameras(); updateSaveBar();
+});
+
+// =====================================================================
+// Portfolio photos
+// =====================================================================
+const CATS = { street: "רחוב", fashion: "אופנה", events: "אירועים" };
+const SERIES = { fuji: "Fuji X100V", ricoh: "Ricoh GR", bw: "Ricoh GR · שחור-לבן", other: "אחר (לכתוב מצלמה)" };
+let photoFilter = "all";
+
+function photoCard(p, i) {
+  return `<div class="ph${p._new ? " is-new" : ""}" data-i="${i}">
+    <img src="${esc(imgSrc("photos/thumbs/" + p.file))}" alt="" loading="lazy">
+    <div class="ph__tools">
+      <button type="button" data-act="top" title="לראש הרשימה">⇡ לראש</button>
+      <button type="button" data-act="up" title="אחורה">↑</button>
+      <button type="button" data-act="down" title="קדימה">↓</button>
+      <button type="button" data-act="del" class="del">מחיקה</button>
+    </div>
+    <label class="field">מקום (באנגלית)<input dir="ltr" data-k="place" value="${esc(p.place)}" placeholder="Tel Aviv, Israel"></label>
+    <label class="field">מקום (בעברית)<input data-k="place_he" value="${esc(p.place_he)}" placeholder="תל אביב, ישראל"></label>
+    <div class="fields" style="grid-template-columns:1fr 1fr">
+      <label class="field">קטגוריה<select data-k="category">${Object.entries(CATS).map(([k, v]) => `<option value="${k}" ${(p.category || "street") === k ? "selected" : ""}>${v}</option>`).join("")}</select></label>
+      <label class="field">מצלמה<select data-k="series">${Object.entries(SERIES).map(([k, v]) => `<option value="${k}" ${(p.series || "fuji") === k ? "selected" : ""}>${v}</option>`).join("")}</select></label>
+    </div>
+    ${p.series === "other" || p.camera ? `<label class="field">שם המצלמה<input dir="ltr" data-k="camera" value="${esc(p.camera)}"></label>` : ""}
+  </div>`;
+}
+
+function renderPhotos() {
+  const shown = site.photos.map((p, i) => [p, i]).filter(([p]) => photoFilter === "all" || (p.category || "street") === photoFilter);
+  $("#panel-photos").innerHTML = `
+    <h2>תמונות בפורטפוליו</h2>
+    <p class="hint">${site.photos.length} תמונות. הסדר כאן הוא הסדר בעמוד הבית. תמונות חדשות נכנסות לראש הרשימה.</p>
+    <label class="drop" id="drop">גוררים לכאן תמונות, או לוחצים לבחירה<br><small>מוקטנות אוטומטית ל-2000 פיקסלים</small>
+      <input type="file" accept="image/*" multiple id="addPhotos"></label>
+    <div class="filterbar">${[["all", "הכל"], ...Object.entries(CATS)].map(([k, v]) => `<button type="button" data-filter="${k}" aria-pressed="${photoFilter === k}">${v}</button>`).join("")}</div>
+    <div class="grid">${shown.map(([p, i]) => photoCard(p, i)).join("")}</div>`;
+}
+
+async function addPhotos(list) {
+  const imgsIn = [...list].filter(f => f.type.startsWith("image/") || /\.(jpe?g|png|heic|webp)$/i.test(f.name));
+  if (!imgsIn.length) return;
+  toast(`מכין ${imgsIn.length} תמונות…`, false, 3000);
+  const added = [];
+  for (const f of imgsIn) {
+    try {
+      const full = await shrink(f, 2000);
+      const thumb = await shrink(f, 900, 0.82);
+      const file = `photo-${stamp()}.jpg`;
+      addFile(`photos/${file}`, full);
+      addFile(`photos/thumbs/${file}`, thumb);
+      added.push({ file, w: full.w, h: full.h, series: "fuji", place: "", place_he: "", category: photoFilter === "all" ? "street" : photoFilter, _new: true });
+    } catch { toast(`לא הצלחתי לקרוא את ${f.name}. נסה JPEG או PNG.`, true); }
+  }
+  site.photos.unshift(...added);
+  renderPhotos(); updateSaveBar();
+}
+
+$("#panel-photos").addEventListener("change", e => {
+  if (e.target.id === "addPhotos") { addPhotos(e.target.files); return; }
+  const card = e.target.closest(".ph");
+  if (card && e.target.dataset.k) {
+    setPhoto(card, e.target);
+    if (e.target.dataset.k === "series") renderPhotos();
+  }
+});
+$("#panel-photos").addEventListener("input", e => {
+  const card = e.target.closest(".ph");
+  if (card && e.target.dataset.k && e.target.tagName === "INPUT") setPhoto(card, e.target);
+});
+function setPhoto(card, t) {
+  const p = site.photos[+card.dataset.i], k = t.dataset.k;
+  if (t.value === "" && k !== "place") delete p[k]; else p[k] = t.value;
+  if (k === "category" && t.value === "street") delete p.category;
+  if (k === "series" && t.value !== "other") delete p.camera;
+}
+$("#panel-photos").addEventListener("click", e => {
+  const f = e.target.dataset.filter;
+  if (f) { photoFilter = f; renderPhotos(); return; }
+  const card = e.target.closest(".ph");
+  const act = e.target.dataset.act;
+  if (!card || !act) return;
+  const i = +card.dataset.i, L = site.photos;
+  if (act === "top") L.unshift(L.splice(i, 1)[0]);
+  else if (act === "up" && i > 0) [L[i - 1], L[i]] = [L[i], L[i - 1]];
+  else if (act === "down" && i < L.length - 1) [L[i + 1], L[i]] = [L[i], L[i + 1]];
+  else if (act === "del") {
+    if (!confirm("למחוק את התמונה מהאתר?")) return;
+    const p = L.splice(i, 1)[0];
+    dropFile("photos/" + p.file); dropFile("photos/thumbs/" + p.file);
+  } else return;
+  renderPhotos(); updateSaveBar();
+});
+// Drag and drop
+document.addEventListener("dragover", e => { const d = e.target.closest && e.target.closest("#drop"); if (d) { e.preventDefault(); d.classList.add("is-over"); } });
+document.addEventListener("dragleave", e => { const d = e.target.closest && e.target.closest("#drop"); if (d) d.classList.remove("is-over"); });
+document.addEventListener("drop", e => {
+  const d = e.target.closest && e.target.closest("#drop");
+  if (!d) return;
+  e.preventDefault(); d.classList.remove("is-over");
+  addPhotos(e.dataTransfer.files);
+});
+
+// =====================================================================
+// Presets
+// =====================================================================
+function renderPresets() {
+  const P = site.presets;
+  const v = P.photoV || "1";
+  $("#panel-presets").innerHTML = `
+    <h2>מחירים</h2>
+    <p class="hint">המחירים בדולרים. בעברית הם מוצגים בשקלים לפי שער 3.0. מייל ההזמנה מצרף קבצים רק אם שולם המחיר שמופיע כאן.</p>
+    <div class="card"><div class="fields">
+      <label class="field">עקומה אחת ($)<input type="number" min="1" step="1" dir="ltr" id="price" value="${P.price}"></label>
+      <label class="field">הסט המלא ($)<input type="number" min="1" step="1" dir="ltr" id="bundlePrice" value="${P.bundlePrice}"></label>
+    </div></div>
+    <h2>הסט המלא</h2>
+    <div class="card"><div class="fields">
+      <label class="field">כותרת קטנה (אנגלית)<input dir="ltr" data-b="mood" value="${esc(P.bundle.mood)}"></label>
+      <label class="field">כותרת קטנה (עברית)<input data-b="mood_he" value="${esc(P.bundle.mood_he)}"></label>
+      <label class="field field--wide">תיאור (אנגלית)<textarea dir="ltr" data-b="desc">${esc(P.bundle.desc)}</textarea></label>
+      <label class="field field--wide">תיאור (עברית)<textarea data-b="desc_he">${esc(P.bundle.desc_he)}</textarea></label>
+    </div></div>
+    <h2>העקומות</h2>
+    <p class="hint">"לפני" = התמונה בלי עריכה. "אחרי" = אותה תמונה עם העקומה. כדאי לייצא את שתיהן מ-Capture One באותו חיתוך.</p>
+    ${P.curves.map((c, i) => `<div class="card" data-c="${i}">
+      <div class="card__head"><strong>Film Curve ${c.roman}</strong></div>
+      <div class="fields">
+        <label class="field">כותרת קטנה (אנגלית)<input dir="ltr" data-k="mood" value="${esc(c.mood)}"></label>
+        <label class="field">כותרת קטנה (עברית)<input data-k="mood_he" value="${esc(c.mood_he)}"></label>
+        <label class="field field--wide">תיאור (אנגלית)<textarea dir="ltr" data-k="desc">${esc(c.desc)}</textarea></label>
+        <label class="field field--wide">תיאור (עברית)<textarea data-k="desc_he">${esc(c.desc_he)}</textarea></label>
+      </div>
+      <div class="pics">
+        <div class="pic"><img src="${esc(imgSrc(`photos/presets/film-curve-${c.n}-before.jpg?v=${v}`))}" alt=""><div class="pic__tools"><span>לפני</span></div>
+          <label class="addpic" style="height:auto;padding:4px">החלפה<input type="file" accept="image/*" data-curvepic="before"></label></div>
+        <div class="pic"><img src="${esc(imgSrc(`photos/presets/film-curve-${c.n}.jpg?v=${v}`))}" alt=""><div class="pic__tools"><span>אחרי</span></div>
+          <label class="addpic" style="height:auto;padding:4px">החלפה<input type="file" accept="image/*" data-curvepic="after"></label></div>
+      </div>
+    </div>`).join("")}`;
+}
+$("#panel-presets").addEventListener("input", e => {
+  const t = e.target, P = site.presets;
+  if (t.id === "price" || t.id === "bundlePrice") { P[t.id] = Number(t.value) || P[t.id]; return; }
+  if (t.dataset.b) { P.bundle[t.dataset.b] = t.value; return; }
+  const card = t.closest("[data-c]");
+  if (card && t.dataset.k) P.curves[+card.dataset.c][t.dataset.k] = t.value;
+});
+$("#panel-presets").addEventListener("change", async e => {
+  const which = e.target.dataset.curvepic;
+  if (!which || !e.target.files[0]) return;
+  const c = site.presets.curves[+e.target.closest("[data-c]").dataset.c];
+  try {
+    const img = await shrink(e.target.files[0], 1800);
+    const name = `film-curve-${c.n}${which === "before" ? "-before" : ""}.jpg`;
+    addFile(`photos/presets/${name}`, img);
+    if (which === "after") addFile(`photos/thumbs/presets/film-curve-${c.n}.jpg`, await shrink(e.target.files[0], 600));
+    site.presets.photoV = String((parseInt(site.presets.photoV, 10) || 1) + 1);   // browsers load the new photos
+    renderPresets(); updateSaveBar();
+  } catch { toast("לא הצלחתי לקרוא את התמונה. נסה JPEG או PNG.", true); }
+});
+
+// =====================================================================
+// Texts
+// =====================================================================
+let textQuery = "";
+function textRows() {
+  const keys = [...new Set([...Object.keys(HE), ...Object.keys(site.texts)])];
+  const q = textQuery.trim().toLowerCase();
+  return keys.filter(k => {
+    if (!q) return true;
+    const o = site.texts[k] || {};
+    return [k, HE[k], o.en, o.he].some(s => s && String(s).toLowerCase().includes(q));
+  });
+}
+function renderTexts() {
+  const rows = textRows();
+  const max = 120;
+  $("#panel-texts").innerHTML = `
+    <h2>כל הטקסטים באתר</h2>
+    <p class="hint">משנים כאן את הנוסח באנגלית ובעברית. השורה הקטנה היא הנוסח המקורי. טקסט עם קישורים מכיל קוד (&lt;a …&gt;): לשנות רק את המילים, בלי לגעת בסימנים.</p>
+    <input type="search" class="search" id="textSearch" placeholder="חיפוש טקסט, למשל: shipping או איסוף" value="${esc(textQuery)}">
+    <p class="hint">${rows.length} טקסטים${rows.length > max ? ` · מוצגים ${max} הראשונים, צמצמו בחיפוש` : ""} · ${Object.keys(site.texts).length} שונו</p>
+    <div id="textList">${rows.slice(0, max).map(k => {
+      const o = site.texts[k] || {};
+      return `<div class="txt${site.texts[k] ? " is-changed" : ""}" data-key="${esc(k)}">
+        <div class="txt__key" title="${esc(k)}">${esc(k)}</div>
+        <textarea dir="ltr" data-lang="en" aria-label="English">${esc(o.en ?? k)}</textarea>
+        <textarea data-lang="he" aria-label="עברית">${esc(o.he ?? HE[k] ?? "")}</textarea>
+        ${site.texts[k] ? `<button type="button" class="link txt__reset" data-reset>חזרה לנוסח המקורי</button>` : ""}
+      </div>`;
+    }).join("")}</div>`;
+}
+$("#panel-texts").addEventListener("input", e => {
+  if (e.target.id === "textSearch") {
+    textQuery = e.target.value;
+    clearTimeout(renderTexts.t);
+    renderTexts.t = setTimeout(() => { renderTexts(); const s = $("#textSearch"); s.focus(); s.setSelectionRange(s.value.length, s.value.length); }, 250);
+    return;
+  }
+  const row = e.target.closest(".txt");
+  if (!row) return;
+  const k = row.dataset.key;
+  const en = row.querySelector('[data-lang="en"]').value, he = row.querySelector('[data-lang="he"]').value;
+  const o = {};
+  if (en !== k) o.en = en;
+  if (he !== (HE[k] ?? "")) o.he = he;
+  if (Object.keys(o).length) site.texts[k] = o; else delete site.texts[k];
+  row.classList.toggle("is-changed", !!site.texts[k]);
+});
+$("#panel-texts").addEventListener("click", e => {
+  if (!e.target.matches("[data-reset]")) return;
+  delete site.texts[e.target.closest(".txt").dataset.key];
+  renderTexts(); updateSaveBar();
+});
+
+// ---------- Go ----------
+if (localStorage.getItem(TOKEN_KEY)) start(); else showLogin();

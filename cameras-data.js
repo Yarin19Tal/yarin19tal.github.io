@@ -13,37 +13,20 @@
 //
 //  Buying: the button opens a DM to @digicam_il on Instagram (BUY_LINK).
 // ─────────────────────────────────────────────────────────────
-const SHOW_CAMERAS = true;      // false = no cameras on the page, a "coming soon" note instead. true = show the list below.
+// The list itself lives in data/site.js (edited from admin.html): SITE.cameras, SITE.pastCameras, SITE.shop.
+const SITE_SHOP = (window.SITE && window.SITE.shop) || {};
+const SHOW_CAMERAS = SITE_SHOP.showCameras !== false;   // false = no cameras on the page, a "coming soon" note instead
 const CAMERA_CURRENCY = "₪";
 const BUY_LINK = "https://ig.me/m/digicam_il";
-const CAMERA_DEPOSIT_ILS = 100; // cameras are reserved online with this amount each; the rest is paid at pickup
-const CANCEL_HOURS = 24;         // reservation refunded in full if cancelled this many hours before the agreed pickup
+const CAMERA_DEPOSIT_ILS = SITE_SHOP.deposit || 100;   // cameras are reserved online with this amount each; the rest is paid at pickup
+const CANCEL_HOURS = SITE_SHOP.cancelHours || 24;      // reservation refunded in full if cancelled this many hours before pickup
 const CAMERAS_IN_BAG = true;    // true = cameras go in the bag and are paid online with PayPal
 
-const cameras = [
-  { id: "fuji-xe4", name: "Fujifilm X-E4 · silver", spec: "Body only · 26 MP APS-C · X-mount · tilting screen", price: 3500, condition: 9, type: "digital",
-    imgs: ["assets/cameras/fuji-xe4-front.jpg", "assets/cameras/fuji-xe4-back.jpg", "assets/cameras/fuji-xe4-top.jpg", "assets/cameras/fuji-xe4-bottom.jpg"] },
-  { id: "sony-rx100v", name: "Sony RX100 V", spec: "20 MP 1-inch · 24–70mm f/1.8–2.8 · 4K video", price: 2400, condition: 9, type: "digital",
-    imgs: ["assets/cameras/sony-rx100v-front.jpg", "assets/cameras/sony-rx100v-back.jpg", "assets/cameras/sony-rx100v-side.jpg"] },
-  { id: "fuji-xf27", name: "Fujinon XF 27mm f/2.8 R WR", spec: "Pancake lens · weather resistant · X-mount", price: 1000, condition: 9, type: "lens",
-    img: "assets/cameras/fuji-27mm.jpg" },
-];
-cameras.forEach(c => { if (c.imgs && !c.img) c.img = c.imgs[0]; });   // the first photo is the main one
+const cameras = ((window.SITE && window.SITE.cameras) || []).map(c => ({ ...c }));
+cameras.forEach(c => { if (c.imgs && c.imgs.length && !c.img) c.img = c.imgs[0]; });   // the first photo is the main one
 
-// Earlier stock (sold / not on the shelf). Move a line back up into the list above to show it again.
-const pastCameras = [
-  { id: "sony-tx7",               name: "Sony Cyber-shot TX7",     spec: "Like new · case, charger & battery included", price: 850, type: "digital", img: "assets/cameras/sony-tx7.jpg" },
-  { id: "canon-a720",             name: "Canon PowerShot A720 IS", spec: "8 MP · 6× zoom · optical viewfinder", price: null, type: "digital", img: "assets/cameras/canon-a720.jpg" },
-  { id: "nikon-coolpix-red",      name: "Nikon Coolpix · red",     spec: "7× wide zoom",                    price: null, type: "digital", img: "assets/cameras/nikon-coolpix-red.jpg" },
-  { id: "canon-ixus-black",       name: "Canon IXUS · black",      spec: "12× zoom",                         price: null, type: "digital", img: "assets/cameras/canon-ixus-black.jpg" },
-  { id: "sony-cybershot-t",       name: "Sony Cyber-shot · slide cover", spec: "Slim body, sliding lens cover", price: null, type: "digital", img: "assets/cameras/sony-cybershot-t.jpg" },
-  { id: "canon-powershot-silver", name: "Canon PowerShot · silver", spec: "16 MP · 5× zoom",                 price: null, type: "digital", img: "assets/cameras/canon-powershot-silver.jpg" },
-  { id: "nikon-coolpix-touch",    name: "Nikon Coolpix · black",   spec: "16 MP · 6× zoom · touch screen",   price: null, type: "digital", img: "assets/cameras/nikon-s4300-black.jpg" },
-  { id: "olympus-stylus",         name: "Olympus Stylus · silver", spec: "Slim metal body",                  price: null, type: "digital", img: "assets/cameras/olympus-stylus.jpg" },
-  { id: "canon-ixus-red",         name: "Canon IXUS · red",        spec: "8× zoom",                          price: null, type: "digital", img: "assets/cameras/canon-ixus-red.jpg" },
-  { id: "nikon-coolpix-silver",   name: "Nikon Coolpix · silver",  spec: "16 MP · 6× zoom · lens-shift VR",  price: null, type: "digital", img: "assets/cameras/nikon-s3300-silver.jpg" },
-  { id: "canon-powershot-black",  name: "Canon PowerShot · black", spec: "16 MP · 5× zoom",                  price: null, type: "digital", img: "assets/cameras/canon-powershot-black.jpg" },
-];
+// Earlier stock (sold / not on the shelf).
+const pastCameras = (window.SITE && window.SITE.pastCameras) || [];
 
 // Simple front-view camera drawing, varied by body color and type.
 function cameraSVG(c) {

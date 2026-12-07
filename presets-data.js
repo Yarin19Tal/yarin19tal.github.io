@@ -33,34 +33,27 @@ const PAYPAL = {
 };
 
 // The 8 FILM CURVE presets (Capture One .copreset curve files, from CURVES.zip).
-// Before/after: exported from Capture One. film-curve-N-before.jpg is the RAW with no edit, and
-// film-curve-N.jpg is the same RAW with that FILM CURVE preset applied.
-// Replace both with real Capture One exports any time (same file names), then bump PHOTO_V.
-const PHOTO_V = "3";   // change after replacing the photos, so browsers load the new ones
-const PRICE = 5;    // price of one curve, in dollars
+// Prices, texts and the photo version live in data/site.js (edited from admin.html): SITE.presets.
+// Before/after photos: photos/presets/film-curve-N-before.jpg (RAW, no edit) and film-curve-N.jpg (with the curve),
+// exported from Capture One. After replacing them, raise the photo version so browsers load the new ones.
+const SITE_PRESETS = (window.SITE && window.SITE.presets) || { price: 5, bundlePrice: 35, photoV: "1", curves: [], bundle: {} };
+const PRICE = SITE_PRESETS.price;            // price of one curve, in dollars
+const PHOTO_V = SITE_PRESETS.photoV || "1";
+const pickLang = (en, he) => (LANG === "he" && he ? he : en);   // Hebrew from the data file when there is one
 
-const curve = (n, roman, mood, desc) => ({
-  id: `film-curve-${n}`, name: `Film Curve ${roman}`, mood, desc, price: PRICE,
-  photo: `presets/film-curve-${n}-before.jpg?v=${PHOTO_V}`, afterPhoto: `presets/film-curve-${n}.jpg?v=${PHOTO_V}`, look: "", checkoutUrl: "",
-});
-
-const PRESETS = [
-  curve(1, "I", "Bright · lifted shadows", "Opens up the shadows and lower mids while keeping true blacks and whites. Clean and bright, a light touch for everyday street light."),
-  curve(2, "II", "Faded · warm highlights", "Opens up the shadows and pulls pure white down to a soft cream, with a hint of red in the blacks and warmer highlights. A faded print look that flatters skin."),
-  curve(3, "III", "Matte · neutral", "A neutral matte fade: blacks lifted just off pure black, deeper shadows against brighter mids, and whites rolled down to soft grey. No color shift."),
-  curve(4, "IV", "Matte · cool shadows", "The matte fade of III with cool, teal-leaning shadows and slightly warmer highlights."),
-  curve(5, "V", "Warm · vintage fade", "The most faded curve in the set: compressed highlights and a warm, yellow cast, like an old print from a shoebox."),
-  curve(6, "VI", "Bright · soft", "Brightens the whole frame with soft, lifted shadows and gentle highlights. Airy and low in contrast."),
-  curve(7, "VII", "Bright · warm shadows", "The brightness of VI with warm shadows and a hint of magenta in the highlights."),
-  curve(8, "VIII", "Bright · subtle warmth", "A gentler take on VII: the same bright, soft base with just a little warmth."),
-];
+const PRESETS = SITE_PRESETS.curves.map(c => ({
+  id: `film-curve-${c.n}`, name: `Film Curve ${c.roman}`,
+  mood: pickLang(c.mood, c.mood_he), desc: pickLang(c.desc, c.desc_he), price: PRICE,
+  photo: `presets/film-curve-${c.n}-before.jpg?v=${PHOTO_V}`, afterPhoto: `presets/film-curve-${c.n}.jpg?v=${PHOTO_V}`,
+  look: "", checkoutUrl: "",
+}));
 
 const BUNDLE = {
   id: "full-set",
   name: "The Full Set",
-  mood: "All eight curves",
-  desc: "All eight Film Curves in one download, plus every update I make to them.",
-  price: 35,                       // placeholder, change to your real price
+  mood: pickLang(SITE_PRESETS.bundle.mood || "All eight curves", SITE_PRESETS.bundle.mood_he),
+  desc: pickLang(SITE_PRESETS.bundle.desc || "All eight Film Curves in one download, plus every update I make to them.", SITE_PRESETS.bundle.desc_he),
+  price: SITE_PRESETS.bundlePrice,
   was: PRESETS.length * PRICE,
   photo: "fuji-29.jpg",
   checkoutUrl: "",

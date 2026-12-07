@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>ניהול האתר — Yarin Tal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="admin.css?v=20261207a">
+</head>
+<body>
+  <header class="top">
+    <a class="top__mark" href="index.html" target="_blank" rel="noopener">YARIN TAL</a>
+    <span class="top__title">ניהול האתר</span>
+    <button type="button" class="top__logout" id="logout" hidden>יציאה</button>
+  </header>
+
+  <!-- Login -->
+  <main class="login" id="login">
+    <h1>כניסה לניהול</h1>
+    <p>נשלח קוד בן 6 ספרות למייל שלך. הקוד בתוקף ל-10 דקות.</p>
+    <button type="button" class="btn" id="sendCode">שליחת קוד למייל</button>
+    <form class="login__code" id="codeForm" hidden>
+      <label for="code">הקוד מהמייל</label>
+      <input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" dir="ltr" required>
+      <button type="submit" class="btn">כניסה</button>
+      <button type="button" class="link" id="resend">שליחת קוד חדש</button>
+    </form>
+    <p class="msg" id="loginMsg" role="status"></p>
+  </main>
+
+  <!-- Editor -->
+  <main class="app" id="app" hidden>
+    <nav class="tabs" role="tablist">
+      <button type="button" role="tab" data-tab="cameras" aria-selected="true">מצלמות</button>
+      <button type="button" role="tab" data-tab="photos" aria-selected="false">פורטפוליו</button>
+      <button type="button" role="tab" data-tab="presets" aria-selected="false">פריסטים</button>
+      <button type="button" role="tab" data-tab="texts" aria-selected="false">טקסטים</button>
+    </nav>
+    <section class="panel" id="panel-cameras"></section>
+    <section class="panel" id="panel-photos" hidden></section>
+    <section class="panel" id="panel-presets" hidden></section>
+    <section class="panel" id="panel-texts" hidden></section>
+  </main>
+
+  <!-- Save bar -->
+  <div class="savebar" id="savebar" hidden>
+    <span id="saveInfo">אין שינויים</span>
+    <button type="button" class="link" id="discard">ביטול השינויים</button>
+    <button type="button" class="btn" id="save" disabled>שמירה ופרסום באתר</button>
+  </div>
+  <div class="toast" id="toast" role="status" hidden></div>
+
+  <script src="admin.js?v=20261207a"></script>
+</body>
+</html>
