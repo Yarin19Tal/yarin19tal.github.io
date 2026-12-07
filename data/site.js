@@ -1,6 +1,6 @@
 // Site content, edited from admin.html. Keep this exact shape: one line "window.SITE = {...};"
 window.SITE = {
- "updated": "2026-12-07T09:42:56.370Z",
+ "updated": "2026-12-07T10:22:53.333Z",
  "texts": {},
  "shop": {
   "showCameras": true,
@@ -43,98 +43,34 @@ window.SITE = {
    "condition": 9,
    "type": "lens",
    "img": "assets/cameras/fuji-27mm.jpg"
-  }
- ],
- "pastCameras": [
-  {
-   "id": "sony-tx7",
-   "name": "Sony Cyber-shot TX7",
-   "spec": "Like new · case, charger & battery included",
-   "price": 850,
-   "type": "digital",
-   "img": "assets/cameras/sony-tx7.jpg"
-  },
-  {
-   "id": "canon-a720",
-   "name": "Canon PowerShot A720 IS",
-   "spec": "8 MP · 6× zoom · optical viewfinder",
-   "price": null,
-   "type": "digital",
-   "img": "assets/cameras/canon-a720.jpg"
-  },
-  {
-   "id": "nikon-coolpix-red",
-   "name": "Nikon Coolpix · red",
-   "spec": "7× wide zoom",
-   "price": null,
-   "type": "digital",
-   "img": "assets/cameras/nikon-coolpix-red.jpg"
-  },
-  {
-   "id": "canon-ixus-black",
-   "name": "Canon IXUS · black",
-   "spec": "12× zoom",
-   "price": null,
-   "type": "digital",
-   "img": "assets/cameras/canon-ixus-black.jpg"
-  },
-  {
-   "id": "sony-cybershot-t",
-   "name": "Sony Cyber-shot · slide cover",
-   "spec": "Slim body, sliding lens cover",
-   "price": null,
-   "type": "digital",
-   "img": "assets/cameras/sony-cybershot-t.jpg"
-  },
-  {
-   "id": "canon-powershot-silver",
-   "name": "Canon PowerShot · silver",
-   "spec": "16 MP · 5× zoom",
-   "price": null,
-   "type": "digital",
-   "img": "assets/cameras/canon-powershot-silver.jpg"
   },
   {
    "id": "nikon-coolpix-touch",
    "name": "Nikon Coolpix · black",
    "spec": "16 MP · 6× zoom · touch screen",
-   "price": null,
+   "price": 700,
    "type": "digital",
-   "img": "assets/cameras/nikon-s4300-black.jpg"
+   "imgs": [
+    "assets/cameras/nikon-coolpix-black-261207-yb07.jpg",
+    "assets/cameras/nikon-coolpix-black-261207-8tf8.jpg"
+   ],
+   "condition": 8
   },
   {
-   "id": "olympus-stylus",
-   "name": "Olympus Stylus · silver",
-   "spec": "Slim metal body",
-   "price": null,
+   "id": "sony-tx7",
+   "name": "Sony Cyber-shot TX7",
+   "spec": "Like new · case, charger & battery included",
+   "price": 750,
    "type": "digital",
-   "img": "assets/cameras/olympus-stylus.jpg"
-  },
-  {
-   "id": "canon-ixus-red",
-   "name": "Canon IXUS · red",
-   "spec": "8× zoom",
-   "price": null,
-   "type": "digital",
-   "img": "assets/cameras/canon-ixus-red.jpg"
-  },
-  {
-   "id": "nikon-coolpix-silver",
-   "name": "Nikon Coolpix · silver",
-   "spec": "16 MP · 6× zoom · lens-shift VR",
-   "price": null,
-   "type": "digital",
-   "img": "assets/cameras/nikon-s3300-silver.jpg"
-  },
-  {
-   "id": "canon-powershot-black",
-   "name": "Canon PowerShot · black",
-   "spec": "16 MP · 5× zoom",
-   "price": null,
-   "type": "digital",
-   "img": "assets/cameras/canon-powershot-black.jpg"
+   "imgs": [
+    "assets/cameras/sony-cyber-shot-tx7-261207-148u.jpg",
+    "assets/cameras/sony-cyber-shot-tx7-261207-678g.jpg",
+    "assets/cameras/sony-cyber-shot-tx7-261207-vv47.jpg"
+   ],
+   "condition": 9
   }
  ],
+ "pastCameras": [],
  "photos": [
   {
    "file": "fuji-29.jpg",
