@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="admin.css?v=20261207e">
+  <link rel="stylesheet" href="admin.css?v=20261208a">
 </head>
 <body>
   <header class="top">
@@ -34,15 +34,15 @@
   <!-- Editor -->
   <main class="app" id="app" hidden>
     <nav class="tabs" role="tablist">
-      <button type="button" role="tab" data-tab="cameras" aria-selected="true">מצלמות</button>
+      <button type="button" role="tab" data-tab="texts" aria-selected="true">עמודי האתר</button>
+      <button type="button" role="tab" data-tab="cameras" aria-selected="false">מצלמות</button>
       <button type="button" role="tab" data-tab="photos" aria-selected="false">פורטפוליו</button>
       <button type="button" role="tab" data-tab="presets" aria-selected="false">פריסטים</button>
-      <button type="button" role="tab" data-tab="texts" aria-selected="false">טקסטים</button>
     </nav>
-    <section class="panel" id="panel-cameras"></section>
+    <section class="panel" id="panel-texts"></section>
+    <section class="panel" id="panel-cameras" hidden></section>
     <section class="panel" id="panel-photos" hidden></section>
     <section class="panel" id="panel-presets" hidden></section>
-    <section class="panel" id="panel-texts" hidden></section>
   </main>
 
   <!-- Save bar -->
@@ -65,6 +65,6 @@
     </div>
   </div>
 
-  <script src="admin.js?v=20261207e"></script>
+  <script src="admin.js?v=20261208a"></script>
 </body>
 </html>

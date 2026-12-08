@@ -769,8 +769,193 @@ $("#panel-presets").addEventListener("change", async e => {
 });
 
 // =====================================================================
-// Texts
+// Texts: the real site pages, click a text and type over it
 // =====================================================================
+const PAGES = [
+  ["index.html", "דף הבית"], ["presets.html", "פריסטים"], ["shop.html", "חנות"], ["gear.html", "הציוד שלי"],
+  ["contact.html", "צור קשר"], ["checkout.html", "קופה"], ["thanks.html", "תודה"],
+];
+const ED = { page: PAGES[0][0], lang: "en", width: "desktop", list: false };
+window.ADMIN_EDIT = { lang: "en", texts: () => (site && site.texts) || {} };
+
+const normT = s => String(s).replace(/ /g, " ").replace(/\s+/g, " ").trim();
+const TEXT_BLOCKS = new Set(["P", "H1", "H2", "H3", "H4", "H5", "H6", "LI", "DT", "DD", "LABEL", "BUTTON", "A", "FIGCAPTION", "BLOCKQUOTE", "SUMMARY", "LEGEND", "TD", "TH", "SMALL", "SPAN", "STRONG", "EM"]);
+const INLINE = new Set(["A", "STRONG", "EM", "B", "I", "SPAN", "BR", "SMALL", "CODE", "SUP", "SUB", "U", "MARK"]);
+const SKIP_T = new Set(["SCRIPT", "STYLE", "NOSCRIPT", "TEXTAREA", "SVG", "svg", "TITLE"]);
+const inlineOnly = el => [...el.querySelectorAll("*")].every(c => INLINE.has(c.tagName));
+const ownText = el => [...el.childNodes].some(n => n.nodeType === 3 && normT(n.nodeValue));
+const staticKeys = {};    // page → Set of every text in the page's HTML file (the English originals)
+
+async function pageKeys(page) {
+  if (staticKeys[page]) return staticKeys[page];
+  const set = new Set();
+  try {
+    const doc = new DOMParser().parseFromString(await (await fetch(page + "?t=" + Date.now())).text(), "text/html");
+    const tw = doc.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT);
+    let n;
+    while ((n = tw.nextNode())) { const t = normT(n.nodeValue); if (t) set.add(t); }
+    doc.body.querySelectorAll("*").forEach(el => {
+      if (TEXT_BLOCKS.has(el.tagName) && el.children.length && ownText(el) && inlineOnly(el)) set.add(normT(el.innerHTML));
+    });
+  } catch {}
+  return (staticKeys[page] = set);
+}
+
+function renderTexts() {
+  if (!$("#editFrame")) {
+    $("#panel-texts").innerHTML = `
+      <div class="ed__bar">
+        <div class="ed__pages" role="group" aria-label="עמוד">${PAGES.map(([p, n]) => `<button type="button" data-page="${p}" aria-pressed="${p === ED.page}">${n}</button>`).join("")}</div>
+        <div class="ed__opts">
+          <div class="seg" role="group" aria-label="שפה"><button type="button" data-lang="en" aria-pressed="true">English</button><button type="button" data-lang="he" aria-pressed="false">עברית</button></div>
+          <div class="seg" role="group" aria-label="מסך"><button type="button" data-width="desktop" aria-pressed="true">מחשב</button><button type="button" data-width="phone" aria-pressed="false">טלפון</button></div>
+        </div>
+      </div>
+      <p class="hint ed__hint">לוחצים על טקסט בעמוד, כותבים, ולוחצים מחוץ לו. טקסט ששונה מסומן בצהוב. טקסט שלא מסומן במסגרת כשעוברים עליו (שם מצלמה, מחיר) משתנה בלשונית שלו. בסוף: <b>שמירה ופרסום באתר</b> למטה.</p>
+      <div class="ed__stage" id="edStage"><iframe id="editFrame" title="תצוגת העמוד לעריכה"></iframe><div class="ed__loading" id="edLoading">טוען את העמוד…</div></div>
+      <p class="ed__more"><button type="button" class="link" id="edList">טקסטים שלא רואים בעמוד (הודעות, שגיאות, מיילים): רשימה מלאה</button></p>
+      <div id="textListWrap" hidden></div>`;
+    $("#editFrame").addEventListener("load", wireFrame);
+  }
+  loadFrame();
+  if (ED.list) renderTextList();
+}
+
+function loadFrame(keepScroll) {
+  const f = $("#editFrame");
+  if (!f || !site) return;
+  let y = 0;
+  try { if (keepScroll) y = f.contentWindow.scrollY; } catch {}
+  ED.restoreY = y;
+  ADMIN_EDIT.lang = ED.lang;
+  $("#edLoading").hidden = false;
+  f.src = ED.page + "?edit=" + Date.now();
+}
+
+async function wireFrame() {
+  const f = $("#editFrame");
+  let doc, win;
+  try { doc = f.contentDocument; win = f.contentWindow; } catch { return; }
+  if (!doc || !doc.body || win.location.href === "about:blank") return;
+  const page = win.location.pathname.split("/").pop() || "index.html";
+  const known = await pageKeys(page);
+  await new Promise(r => setTimeout(r, 400));           // let the page draw its cards and translate
+  const texts = site.texts;
+  // what is on screen now → its English original (the key the site uses)
+  const shown = new Map();
+  if (ED.lang === "he") {
+    for (const [k, v] of Object.entries(HE)) if (!shown.has(normT(v))) shown.set(normT(v), k);
+    for (const [k, o] of Object.entries(texts)) if (o.he) shown.set(normT(o.he), k);
+  } else {
+    for (const [k, o] of Object.entries(texts)) if (o.en) shown.set(normT(o.en), k);
+  }
+  const isKey = k => known.has(k) || k in HE || k in texts;
+  const keyFor = s => shown.get(s) ?? (isKey(s) ? s : null);
+
+  const style = doc.createElement("style");
+  style.textContent = `
+    [data-ed] { cursor: text !important; border-radius: 2px; }
+    [data-ed]:hover { outline: 2px dashed #DC0000 !important; outline-offset: 3px; }
+    [data-ed].ed-changed { background: rgba(255, 214, 0, .35) !important; box-shadow: 0 0 0 3px rgba(255, 214, 0, .35); }
+    [data-ed][contenteditable] { outline: 2px solid #DC0000 !important; outline-offset: 3px; background: #fff !important; color: #111 !important; }
+    a, button, [role="button"], label { cursor: default !important; }`;
+  doc.head.appendChild(style);
+
+  const keys = new WeakMap();
+  const mark = (el, k, html) => { keys.set(el, { k, html }); el.dataset.ed = ""; el.classList.toggle("ed-changed", !!texts[k]); };
+  const tw = doc.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT);
+  const nodes = [];
+  let n;
+  while ((n = tw.nextNode())) nodes.push(n);
+  for (const node of nodes) {
+    const t = normT(node.nodeValue), p = node.parentElement;
+    if (!t || !p || p.closest("[data-ed], .lang, .footer__admin") || SKIP_T.has(p.tagName) || p.closest("svg")) continue;
+    // a whole sentence with a link or bold inside, if the site knows it as one piece
+    let best = null;
+    for (let el = p, i = 0; el && el !== doc.body && i < 4; el = el.parentElement, i++) {
+      if (!TEXT_BLOCKS.has(el.tagName) || !inlineOnly(el)) break;
+      if (el.children.length && ownText(el)) { const k = keyFor(normT(el.innerHTML)); if (k) best = { el, k }; }
+    }
+    if (best) { mark(best.el, best.k, true); continue; }
+    const k = keyFor(t);
+    if (!k) continue;
+    if (!p.children.length) mark(p, k, false);
+    else {                                              // text next to an icon: wrap just the words
+      const s = doc.createElement("span");
+      node.replaceWith(s); s.appendChild(node);
+      mark(s, k, false);
+    }
+  }
+
+  const stop = e => { if (!e.target.closest || !e.target.closest("[contenteditable]")) { e.preventDefault(); e.stopPropagation(); } };
+  ["submit", "mousedown", "pointerdown", "touchstart", "dblclick"].forEach(t => doc.addEventListener(t, e => {
+    const act = doc.querySelector("[contenteditable]");
+    if (act && t !== "submit" && !act.contains(e.target)) act.blur();
+    if (t === "submit" || !e.target.closest || !e.target.closest("[data-ed]")) stop(e);
+  }, true));
+  doc.addEventListener("click", e => {
+    const el = e.target.closest && e.target.closest("[data-ed]");
+    e.preventDefault(); e.stopPropagation();
+    if (!el || el.isContentEditable) return;
+    startEdit(el, keys.get(el), doc, e.clientX, e.clientY);
+  }, true);
+  doc.addEventListener("keydown", e => { if (!e.target.isContentEditable) { if (e.key === "Enter" || e.key === " ") e.preventDefault(); } }, true);
+
+  if (ED.restoreY) win.scrollTo(0, ED.restoreY);
+  $("#edLoading").hidden = true;
+}
+
+function startEdit(el, info, doc, x, y) {
+  const before = info.html ? normT(el.innerHTML) : normT(el.textContent);
+  el.contentEditable = info.html ? "true" : "plaintext-only";
+  if (el.contentEditable !== "plaintext-only" && !info.html) el.contentEditable = "true";
+  el.focus();
+  // the cursor goes where the click was, like in any text box
+  const sel = doc.getSelection();
+  let r = doc.caretRangeFromPoint ? doc.caretRangeFromPoint(x, y) : null;
+  if (!r && doc.caretPositionFromPoint) { const c = doc.caretPositionFromPoint(x, y); if (c) { r = doc.createRange(); r.setStart(c.offsetNode, c.offset); } }
+  if (!r || !el.contains(r.startContainer)) { r = doc.createRange(); r.selectNodeContents(el); r.collapse(false); }
+  sel.removeAllRanges(); sel.addRange(r);
+  const onKey = e => {
+    if (e.key === "Enter") { e.preventDefault(); el.blur(); }
+    if (e.key === "Escape") { e.preventDefault(); info.html ? (el.innerHTML = before) : (el.textContent = before); el.blur(); }
+  };
+  const onPaste = e => { e.preventDefault(); doc.execCommand("insertText", false, e.clipboardData.getData("text/plain").replace(/\s+/g, " ")); };
+  el.addEventListener("keydown", onKey);
+  el.addEventListener("paste", onPaste);
+  el.addEventListener("blur", () => {
+    el.removeEventListener("keydown", onKey); el.removeEventListener("paste", onPaste);
+    el.removeAttribute("contenteditable");
+    let now = info.html ? normT(el.innerHTML.replace(/&nbsp;/g, " ").replace(/<br\s*\/?>/gi, " ")) : normT(el.textContent);
+    if (!now) { info.html ? (el.innerHTML = before) : (el.textContent = before); toast("טקסט לא יכול להיות ריק. אם צריך להסתיר אותו, תגיד לי.", true); return; }
+    if (now === before) return;
+    setText(info.k, ED.lang, now);
+    el.classList.toggle("ed-changed", !!site.texts[info.k]);
+    // the same text elsewhere on this page changes with it
+    doc.querySelectorAll("[data-ed]").forEach(o => { if (o !== el && normT(info.html ? o.innerHTML : o.textContent) === before) { info.html ? (o.innerHTML = el.innerHTML) : (o.textContent = el.textContent); o.classList.toggle("ed-changed", !!site.texts[info.k]); } });
+    updateSaveBar();
+    if (ED.list) renderTextList();
+  }, { once: true });
+}
+
+function setText(k, lang, value) {
+  const o = { ...(site.texts[k] || {}) };
+  const def = lang === "en" ? k : (HE[k] ?? k);
+  if (normT(value) === normT(def)) delete o[lang]; else o[lang] = value;
+  if (Object.keys(o).length) site.texts[k] = o; else delete site.texts[k];
+}
+
+$("#panel-texts").addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  if (b.dataset.page) { ED.page = b.dataset.page; $("#panel-texts").querySelectorAll("[data-page]").forEach(x => x.setAttribute("aria-pressed", x === b)); loadFrame(); }
+  else if (b.dataset.lang) { ED.lang = b.dataset.lang; $("#panel-texts").querySelectorAll("[data-lang]").forEach(x => x.setAttribute("aria-pressed", x === b)); loadFrame(true); }
+  else if (b.dataset.width) { ED.width = b.dataset.width; $("#panel-texts").querySelectorAll("[data-width]").forEach(x => x.setAttribute("aria-pressed", x === b)); $("#edStage").classList.toggle("is-phone", ED.width === "phone"); }
+  else if (b.id === "edList") { ED.list = !ED.list; $("#textListWrap").hidden = !ED.list; if (ED.list) renderTextList(); }
+  else if (b.matches("[data-reset]")) { delete site.texts[b.closest(".txt").dataset.key]; renderTextList(); updateSaveBar(); loadFrame(true); }
+});
+
+// ---------- The full list (texts that aren't on a page: messages, errors, emails) ----------
 let textQuery = "";
 function textRows() {
   const keys = [...new Set([...Object.keys(HE), ...Object.keys(site.texts)])];
@@ -781,12 +966,11 @@ function textRows() {
     return [k, HE[k], o.en, o.he].some(s => s && String(s).toLowerCase().includes(q));
   });
 }
-function renderTexts() {
+function renderTextList() {
   const rows = textRows();
   const max = 120;
-  $("#panel-texts").innerHTML = `
-    <h2>כל הטקסטים באתר</h2>
-    <p class="hint">משנים כאן את הנוסח באנגלית ובעברית. השורה הקטנה היא הנוסח המקורי. טקסט עם קישורים מכיל קוד (&lt;a …&gt;): לשנות רק את המילים, בלי לגעת בסימנים.</p>
+  $("#textListWrap").innerHTML = `
+    <p class="hint">השורה הקטנה היא הנוסח המקורי. טקסט עם קישורים מכיל קוד (&lt;a …&gt;): לשנות רק את המילים, בלי לגעת בסימנים.</p>
     <input type="search" class="search" id="textSearch" placeholder="חיפוש טקסט, למשל: shipping או איסוף" value="${esc(textQuery)}">
     <p class="hint">${rows.length} טקסטים${rows.length > max ? ` · מוצגים ${max} הראשונים, צמצמו בחיפוש` : ""} · ${Object.keys(site.texts).length} שונו</p>
     <div id="textList">${rows.slice(0, max).map(k => {
@@ -802,24 +986,18 @@ function renderTexts() {
 $("#panel-texts").addEventListener("input", e => {
   if (e.target.id === "textSearch") {
     textQuery = e.target.value;
-    clearTimeout(renderTexts.t);
-    renderTexts.t = setTimeout(() => { renderTexts(); const s = $("#textSearch"); s.focus(); s.setSelectionRange(s.value.length, s.value.length); }, 250);
+    clearTimeout(renderTextList.t);
+    renderTextList.t = setTimeout(() => { renderTextList(); const s = $("#textSearch"); s.focus(); s.setSelectionRange(s.value.length, s.value.length); }, 250);
     return;
   }
   const row = e.target.closest(".txt");
   if (!row) return;
   const k = row.dataset.key;
-  const en = row.querySelector('[data-lang="en"]').value, he = row.querySelector('[data-lang="he"]').value;
-  const o = {};
-  if (en !== k) o.en = en;
-  if (he !== (HE[k] ?? "")) o.he = he;
-  if (Object.keys(o).length) site.texts[k] = o; else delete site.texts[k];
+  setText(k, "en", row.querySelector('[data-lang="en"]').value);
+  setText(k, "he", row.querySelector('[data-lang="he"]').value);
   row.classList.toggle("is-changed", !!site.texts[k]);
-});
-$("#panel-texts").addEventListener("click", e => {
-  if (!e.target.matches("[data-reset]")) return;
-  delete site.texts[e.target.closest(".txt").dataset.key];
-  renderTexts(); updateSaveBar();
+  clearTimeout(renderTextList.f);
+  renderTextList.f = setTimeout(() => loadFrame(true), 1200);
 });
 
 // ---------- Go ----------

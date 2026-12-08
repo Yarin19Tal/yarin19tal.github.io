@@ -230,14 +230,18 @@ window.addEventListener("load", () => {
   });
 });
 
-const LANG = (() => {
+// Inside the page editor of admin.html the page shows the admin's unsaved texts in the language picked there.
+const EDIT = (() => {
+  try { return window.frameElement && window.frameElement.id === "editFrame" && window.parent.ADMIN_EDIT || null; } catch { return null; }
+})();
+const LANG = EDIT ? EDIT.lang : (() => {
   try { return localStorage.getItem("yt-lang") === "he" ? "he" : "en"; } catch { return "en"; }
 })();
 
 // Texts changed in admin.html (data/site.js → SITE.texts): { "English original": { en: "...", he: "..." } }
 const EN = {};
 (() => {
-  const ov = (window.SITE && window.SITE.texts) || {};
+  const ov = (EDIT ? EDIT.texts() : window.SITE && window.SITE.texts) || {};
   for (const [k, v] of Object.entries(ov)) {
     if (v && v.he) HE[k] = v.he;
     if (v && v.en && v.en !== k) EN[k] = v.en;
