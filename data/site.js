@@ -1,7 +1,32 @@
 // Site content, edited from admin.html. Keep this exact shape: one line "window.SITE = {...};"
 window.SITE = {
- "updated": "2026-12-07T10:22:53.333Z",
- "texts": {},
+ "updated": "2026-12-08T16:03:39.444Z",
+ "texts": {
+  "Film-inspired curves for <strong>Capture One</strong>, built to bring the mood of a real roll of film to digital street photos.": {
+   "he": "פריסטים בהשראת פילם ל-<strong>Capture One</strong>, שנבנו כדי להביא את האווירה של פילם אמיתי."
+  },
+  "Digital files are clean, sharp and a little cold. Film isn't. It rolls off highlights softly, shifts colors in the shadows and adds grain that makes a frame feel like a moment instead of a file.": {
+   "he": "היום רוב המצלמות הדיגיטליות מוציאות קבצים נקיים, חדים וקצת קרים. פילם לא. הוא מרכך את האזורים הבהירים, מזיז את הצבעים בצללים ומוסיף גרעיניות שגורמת לפריים להרגיש חי."
+  },
+  "I built these curves on my own street photos, chasing the soft highlights, lifted blacks and gentle color shifts of film. They're tone curves only, so they sit on top of your own white balance, color and grain.": {
+   "he": "בניתי את העקומות האלה על התמונות שלי, כדי להשיג את את המראה של צילום בפילים בלי להוציא מאות שקלים על פיתוח פילים"
+  },
+  "Opens up the shadows and lower mids while keeping true blacks and whites. Clean and bright, a light touch for everyday street light.": {
+   "he": "מרימה קצת את הצללים והטונים הנמוכים ושומרת על שחור ולבן אמיתיים. נותנת מראה נקי ובהיר."
+  },
+  "Opens up the shadows and pulls pure white down to a soft cream, with a hint of red in the blacks and warmer highlights. A faded print look that flatters skin.": {
+   "he": "מעלה את הצללים ומשנה את הלבן לגוון קרמי , עם נגיעה של אדום בשחורים ואזורים בהירים חמים יותר. לוק של הדפסה דהויה שמחמיא לגווני עור."
+  },
+  "A neutral matte fade: blacks lifted just off pure black, deeper shadows against brighter mids, and whites rolled down to soft grey. No color shift.": {
+   "he": "מראה דהוי יותר, שחורים שמורמים מעט , צללים עמוקים יותר, גווני צבעים מודגשים יותר , ולבנים שיורדים לאפור רך."
+  },
+  "The matte fade of III with cool, teal-leaning shadows and slightly warmer highlights.": {
+   "he": "צללים קרירים שנוטים לטורקיז ואזורים בהירים קצת חמים יותר."
+  },
+  "The most faded curve in the set: compressed highlights and a warm, yellow cast, like an old print from a shoebox.": {
+   "he": "הכי קרוב לפילים אזורים בהירים דחוסים וגוון צהבהב וחם."
+  }
+ },
  "shop": {
   "showCameras": true,
   "deposit": 100,
