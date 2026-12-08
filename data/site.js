@@ -1,6 +1,6 @@
 // Site content, edited from admin.html. Keep this exact shape: one line "window.SITE = {...};"
 window.SITE = {
- "updated": "2026-12-08T16:03:39.444Z",
+ "updated": "2026-12-08T16:08:58.627Z",
  "texts": {
   "Film-inspired curves for <strong>Capture One</strong>, built to bring the mood of a real roll of film to digital street photos.": {
    "he": "פריסטים בהשראת פילם ל-<strong>Capture One</strong>, שנבנו כדי להביא את האווירה של פילם אמיתי."
@@ -25,6 +25,12 @@ window.SITE = {
   },
   "The most faded curve in the set: compressed highlights and a warm, yellow cast, like an old print from a shoebox.": {
    "he": "הכי קרוב לפילים אזורים בהירים דחוסים וגוון צהבהב וחם."
+  },
+  "Digital cameras, pocket digicams & lenses. Every one cleaned, tested and shot before it reaches you.": {
+   "he": "מצלמות דיגיטליות קטנות וציוד צילום. כל מצלמה מנוקה ונבדקת לפני שהיא מגיעה אליכם."
+  },
+  "Pickup coordinated with you by email": {
+   "he": "את האיסוף נתאם איתכם במייל או בטלפון"
   }
  },
  "shop": {
