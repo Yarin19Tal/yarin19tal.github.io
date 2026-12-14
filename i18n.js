@@ -101,6 +101,7 @@ const HE = {
     "תודה! אפליקציית המייל שלכם אמורה להיפתח עם ההודעה מוכנה. נשאר רק ללחוץ שליחה.",
   "Thank you. Your message was sent, I'll get back to you soon.": "תודה! ההודעה נשלחה, אחזור אליכם בקרוב.",
   "Couldn't send right now. Please email {to} directly.": "לא הצלחנו לשלוח כרגע. אפשר לשלוח מייל ישירות ל-{to}.",
+  "Too many messages for now. Please email {to} directly.": "נשלחו יותר מדי הודעות. אפשר לשלוח מייל ישירות ל-{to}.",
 
   // ---------- DIGICAM shop ----------
   "Digital cameras, pocket digicams & lenses. Every one cleaned, tested and shot before it reaches you.":

@@ -1,9 +1,8 @@
 // Contact form.
-// Right now "Send" opens the visitor's email app with the message filled in,
-// addressed to TO. To have messages sent straight from the page instead,
-// set FORM_ENDPOINT to a form service URL (e.g. Formspree: https://formspree.io/f/xxxx).
+// "Send" posts the message to the order-emails worker, which emails it to Yarin (Reply-To: the visitor).
+// If that fails, the visitor is shown the email address to write to directly.
 const TO = "yarintal.digicam@gmail.com";
-const FORM_ENDPOINT = "";
+const FORM_ENDPOINT = PAYPAL.notifyUrl.replace(/\/ipn$/, "/contact");
 
 const form = document.getElementById("contactForm");
 const err = document.getElementById("formError");
@@ -11,7 +10,7 @@ const done = document.getElementById("formDone");
 
 form.addEventListener("submit", async e => {
   e.preventDefault();
-  const fields = [...form.querySelectorAll("input, textarea")];
+  const fields = [...form.querySelectorAll("input:not(.hp), textarea")];
   let ok = true;
   fields.forEach(f => {
     const bad = !f.value.trim() || (f.type === "email" && !f.checkValidity());
@@ -23,33 +22,29 @@ form.addEventListener("submit", async e => {
   if (!ok) { fields.find(f => f.classList.contains("is-invalid")).focus(); return; }
 
   const d = Object.fromEntries(new FormData(form));
-  const name = `${d.first.trim()} ${d.last.trim()}`;
-
-  if (FORM_ENDPOINT) {
-    const btn = form.querySelector(".cform__send");
-    btn.disabled = true; btn.textContent = T("Sending…");
-    try {
-      const r = await fetch(FORM_ENDPOINT, {
-        method: "POST",
-        headers: { Accept: "application/json" },
-        body: new FormData(form),
-      });
-      if (!r.ok) throw new Error();
-      form.reset();
-      done.textContent = T("Thank you. Your message was sent, I'll get back to you soon.");
-      done.hidden = false;
-    } catch {
-      err.textContent = T("Couldn't send right now. Please email {to} directly.", { to: TO });
-      err.hidden = false;
-    } finally {
-      btn.disabled = false; btn.textContent = T("Send");
-    }
-    return;
+  const btn = form.querySelector(".cform__send");
+  btn.disabled = true; btn.textContent = T("Sending…");
+  done.hidden = true;
+  try {
+    const r = await fetch(FORM_ENDPOINT, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...d, lang: typeof LANG === "string" ? LANG : "en" }),
+    });
+    const res = await r.json().catch(() => ({}));
+    if (!r.ok || !res.ok) throw new Error(res.error || "send");
+    form.reset();
+    err.hidden = true;
+    done.textContent = T("Thank you. Your message was sent, I'll get back to you soon.");
+    done.hidden = false;
+  } catch (e) {
+    err.textContent = e.message === "limit"
+      ? T("Too many messages for now. Please email {to} directly.", { to: TO })
+      : T("Couldn't send right now. Please email {to} directly.", { to: TO });
+    err.hidden = false;
+  } finally {
+    btn.disabled = false; btn.textContent = T("Send");
   }
-
-  const body = `${d.message.trim()}\n\n— ${name}\n${d.email.trim()}`;
-  location.href = `mailto:${TO}?subject=${encodeURIComponent(d.subject.trim())}&body=${encodeURIComponent(body)}`;
-  done.hidden = false;
 });
 
 // Clear the red border as soon as a field is fixed
