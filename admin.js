@@ -355,6 +355,7 @@ async function start() {
     site = r.site;
     site.texts = site.texts || {};
     site.shop = site.shop || {};
+    portfolioDefaults();
     original = JSON.stringify(site);
     files = {}; removed = new Set();
     renderAll();
@@ -601,46 +602,137 @@ $("#panel-cameras").addEventListener("change", async e => {
 });
 
 // =====================================================================
-// Portfolio photos
+// Portfolio: categories, events (shoots) and photos
 // =====================================================================
-const CATS = { street: "רחוב", fashion: "אופנה", events: "אירועים" };
+const DEFAULT_CATS = [
+  { id: "street", name: "Street", name_he: "רחוב" },
+  { id: "fashion", name: "Fashion", name_he: "אופנה" },
+  { id: "events", name: "Events", name_he: "אירועים" },
+];
+const DEFAULT_PROJECTS = [
+  { id: "zetss-vintage", category: "fashion", name: "Zetss Vintage", name_he: "", cover: "fashion-01.jpg", link: { text: "@zetss_vintage", href: "https://www.instagram.com/zetss_vintage/" } },
+  { id: "ofir-18", category: "events", name: "Ofir's 18th", name_he: "", cover: "events-ofir-14.jpg" },
+];
 const SERIES = { fuji: "Fuji X100V", ricoh: "Ricoh GR", bw: "Ricoh GR · שחור-לבן", other: "אחר (לכתוב מצלמה)" };
-let photoFilter = "all";
+let photoFilter = "all";      // category id, or "all"
+let photoProject = "";        // event id, or "" for all
+const catOf = p => p.category || "street";
+const catName = id => { const c = site.categories.find(c => c.id === id); return c ? (c.name_he || c.name) : id; };
+const prOf = id => site.projects.find(p => p.id === id);
+const slugify = (s, taken) => {
+  let base = String(s).toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 30) || "item";
+  let id = base, n = 2;
+  while (taken.includes(id)) id = `${base}-${n++}`;
+  return id;
+};
+function portfolioDefaults() {
+  if (!Array.isArray(site.categories) || !site.categories.length) site.categories = JSON.parse(JSON.stringify(DEFAULT_CATS));
+  if (!Array.isArray(site.projects)) site.projects = JSON.parse(JSON.stringify(DEFAULT_PROJECTS));
+}
 
 function photoCard(p, i) {
+  const prs = site.projects.filter(pr => pr.category === catOf(p));
+  const pr = p.project && prOf(p.project);
   return `<div class="ph${p._new ? " is-new" : ""}" data-i="${i}">
-    <img src="${esc(imgSrc("photos/thumbs/" + p.file))}" data-full="${esc(imgSrc("photos/" + p.file))}" alt="" loading="lazy">
+    <div class="ph__img"><img src="${esc(imgSrc("photos/thumbs/" + p.file))}" data-full="${esc(imgSrc("photos/" + p.file))}" alt="" loading="lazy">${pr && pr.cover === p.file ? `<span class="ph__cover">תמונת השער</span>` : ""}</div>
     <div class="ph__tools">
       <button type="button" data-act="top" title="לראש הרשימה">⇡ לראש</button>
       <button type="button" data-act="up" title="אחורה">↑</button>
       <button type="button" data-act="down" title="קדימה">↓</button>
+      ${pr && pr.cover !== p.file ? `<button type="button" data-act="cover" title="התמונה שמופיעה על כרטיס האירוע">★ שער</button>` : ""}
       <button type="button" data-act="del" class="del">מחיקה</button>
+    </div>
+    <div class="fields" style="grid-template-columns:1fr 1fr">
+      <label class="field">קטגוריה<select data-k="category">${site.categories.map(c => `<option value="${esc(c.id)}" ${catOf(p) === c.id ? "selected" : ""}>${esc(c.name_he || c.name)}</option>`).join("")}</select></label>
+      <label class="field">אירוע<select data-k="project"><option value="">ללא</option>${prs.map(x => `<option value="${esc(x.id)}" ${p.project === x.id ? "selected" : ""}>${esc(x.name_he || x.name)}</option>`).join("")}</select></label>
     </div>
     <label class="field">מקום (באנגלית)<input dir="ltr" data-k="place" value="${esc(p.place)}" placeholder="Tel Aviv, Israel"></label>
     <label class="field">מקום (בעברית)<input data-k="place_he" value="${esc(p.place_he)}" placeholder="תל אביב, ישראל"></label>
-    <div class="fields" style="grid-template-columns:1fr 1fr">
-      <label class="field">קטגוריה<select data-k="category">${Object.entries(CATS).map(([k, v]) => `<option value="${k}" ${(p.category || "street") === k ? "selected" : ""}>${v}</option>`).join("")}</select></label>
-      <label class="field">מצלמה<select data-k="series">${Object.entries(SERIES).map(([k, v]) => `<option value="${k}" ${(p.series || "fuji") === k ? "selected" : ""}>${v}</option>`).join("")}</select></label>
-    </div>
+    <label class="field">מצלמה<select data-k="series">${Object.entries(SERIES).map(([k, v]) => `<option value="${k}" ${(p.series || "fuji") === k ? "selected" : ""}>${v}</option>`).join("")}</select></label>
     ${p.series === "other" || p.camera ? `<label class="field">שם המצלמה<input dir="ltr" data-k="camera" value="${esc(p.camera)}"></label>` : ""}
   </div>`;
 }
 
+function catRow(c) {
+  const n = site.photos.filter(p => catOf(p) === c.id).length, m = site.projects.filter(p => p.category === c.id).length;
+  return `<div class="cat" data-cat="${esc(c.id)}">
+    <label class="field">שם באנגלית<input dir="ltr" data-c="name" value="${esc(c.name)}"></label>
+    <label class="field">שם בעברית<input data-c="name_he" value="${esc(c.name_he)}"></label>
+    <span class="cat__count">${n} תמונות${m ? ` · ${m} אירועים` : ""}</span>
+    <span class="cat__tools">
+      <button type="button" class="btn btn--small btn--ghost" data-cact="left" title="להקדים">↑</button>
+      <button type="button" class="btn btn--small btn--ghost" data-cact="right" title="לאחר">↓</button>
+      <button type="button" class="btn btn--small btn--danger" data-cact="del">מחיקה</button>
+    </span>
+  </div>`;
+}
+
+function projectCard(pr) {
+  const ph = site.photos.filter(p => p.project === pr.id);
+  const cover = (pr.cover && ph.some(p => p.file === pr.cover)) ? pr.cover : ph[0] && ph[0].file;
+  return `<div class="pr${photoProject === pr.id ? " is-open" : ""}" data-pr="${esc(pr.id)}">
+    <div class="pr__img">${cover ? `<img src="${esc(imgSrc("photos/thumbs/" + cover))}" data-full="${esc(imgSrc("photos/" + cover))}" alt="">` : `<span>אין עדיין תמונות</span>`}</div>
+    <div class="pr__body">
+      <div class="fields" style="grid-template-columns:1fr 1fr">
+        <label class="field">שם באנגלית<input dir="ltr" data-p="name" value="${esc(pr.name)}"></label>
+        <label class="field">שם בעברית<input data-p="name_he" value="${esc(pr.name_he)}"></label>
+        <label class="field">קטגוריה<select data-p="category">${site.categories.map(c => `<option value="${esc(c.id)}" ${pr.category === c.id ? "selected" : ""}>${esc(c.name_he || c.name)}</option>`).join("")}</select></label>
+        <label class="field">קישור (לא חובה)<input dir="ltr" data-p="href" value="${esc(pr.link && pr.link.href)}" placeholder="https://instagram.com/…"></label>
+      </div>
+      <div class="pr__tools">
+        <span class="pr__count">${ph.length} תמונות</span>
+        <button type="button" class="btn btn--small" data-pact="show">${photoProject === pr.id ? "מציג את התמונות שלו ↓" : "התמונות שלו / הוספת תמונות"}</button>
+        <button type="button" class="btn btn--small btn--danger" data-pact="del">מחיקת האירוע</button>
+      </div>
+    </div>
+  </div>`;
+}
+
 function renderPhotos() {
-  const shown = site.photos.map((p, i) => [p, i]).filter(([p]) => photoFilter === "all" || (p.category || "street") === photoFilter);
+  portfolioDefaults();
+  if (photoFilter !== "all" && !site.categories.some(c => c.id === photoFilter)) photoFilter = "all";
+  if (photoProject && !prOf(photoProject)) photoProject = "";
+  const shown = site.photos.map((p, i) => [p, i]).filter(([p]) =>
+    photoProject ? p.project === photoProject : (photoFilter === "all" || catOf(p) === photoFilter));
+  const prs = site.projects.filter(p => photoFilter === "all" || p.category === photoFilter);
+  const openPr = photoProject && prOf(photoProject);
   $("#panel-photos").innerHTML = `
-    <h2>תמונות בפורטפוליו</h2>
-    <p class="hint">${site.photos.length} תמונות. הסדר כאן הוא הסדר בעמוד הבית. תמונות חדשות נכנסות לראש הרשימה.</p>
+    <details class="box" ${renderPhotos.catsOpen ? "open" : ""} id="catsBox">
+      <summary><h2>קטגוריות <small>(הכפתורים מעל הגלריה: ${site.categories.map(c => esc(c.name_he || c.name)).join(" · ")})</small></h2></summary>
+      <p class="hint">הסדר כאן הוא סדר הכפתורים באתר. הראשונה ברשימה נפתחת כשנכנסים לגלריה.</p>
+      <div class="cats">${site.categories.map(catRow).join("")}</div>
+      <form class="addrow" id="addCat">
+        <label class="field">קטגוריה חדשה, שם באנגלית<input dir="ltr" name="name" required placeholder="Portraits"></label>
+        <label class="field">שם בעברית<input name="name_he" placeholder="פורטרטים"></label>
+        <button type="submit" class="btn">+ הוספת קטגוריה</button>
+      </form>
+    </details>
+
+    <h2>אירועים וסשנים</h2>
+    <p class="hint">אירוע הוא אלבום בתוך קטגוריה. באתר הוא מופיע ככרטיס עם תמונת שער, ובלחיצה נפתחות התמונות שלו.</p>
+    <div class="prs">${prs.map(projectCard).join("") || `<p class="hint">אין אירועים${photoFilter !== "all" ? " בקטגוריה הזאת" : ""}.</p>`}</div>
+    <form class="addrow" id="addProject">
+      <label class="field">אירוע חדש, שם באנגלית<input dir="ltr" name="name" required placeholder="Dana's wedding"></label>
+      <label class="field">שם בעברית<input name="name_he" placeholder="החתונה של דנה"></label>
+      <label class="field">קטגוריה<select name="category">${site.categories.map(c => `<option value="${esc(c.id)}" ${(photoFilter === c.id || (photoFilter === "all" && c.id === "events")) ? "selected" : ""}>${esc(c.name_he || c.name)}</option>`).join("")}</select></label>
+      <button type="submit" class="btn">+ יצירת אירוע</button>
+    </form>
+
+    <h2 id="photosHead">תמונות${openPr ? `: ${esc(openPr.name_he || openPr.name)}` : ""}</h2>
+    <p class="hint">${site.photos.length} תמונות באתר. הסדר כאן הוא הסדר בעמוד הבית. תמונות חדשות נכנסות לראש הרשימה${openPr ? `, ישר לאירוע "${esc(openPr.name_he || openPr.name)}"` : photoFilter !== "all" ? `, לקטגוריה "${esc(catName(photoFilter))}"` : ""}.</p>
+    <div class="filterbar">${[["all", "הכל"], ...site.categories.map(c => [c.id, c.name_he || c.name])].map(([k, v]) => `<button type="button" data-filter="${esc(k)}" aria-pressed="${!photoProject && photoFilter === k}">${esc(v)}</button>`).join("")}
+      ${openPr ? `<button type="button" aria-pressed="true" data-clearpr>אירוע: ${esc(openPr.name_he || openPr.name)} ✕</button>` : ""}</div>
     <label class="drop" id="drop">גוררים לכאן תמונות, או לוחצים לבחירה<br><small>מוקטנות אוטומטית ל-2000 פיקסלים</small>
       <input type="file" accept="image/*" multiple id="addPhotos"></label>
-    <div class="filterbar">${[["all", "הכל"], ...Object.entries(CATS)].map(([k, v]) => `<button type="button" data-filter="${k}" aria-pressed="${photoFilter === k}">${v}</button>`).join("")}</div>
-    <div class="grid">${shown.map(([p, i]) => photoCard(p, i)).join("")}</div>`;
+    <div class="grid">${shown.map(([p, i]) => photoCard(p, i)).join("") || `<p class="hint">אין כאן תמונות עדיין.</p>`}</div>`;
 }
 
 async function addPhotos(list) {
   const imgsIn = [...list].filter(f => f.type.startsWith("image/") || /\.(jpe?g|png|heic|webp)$/i.test(f.name));
   if (!imgsIn.length) return;
   const n = imgsIn.length;
+  const pr = photoProject && prOf(photoProject);
+  const cat = pr ? pr.category : photoFilter !== "all" ? photoFilter : site.categories[0].id;
   Prog.open(n > 1 ? `מעלה ${n} תמונות` : "מעלה תמונה");
   const added = [];
   for (const [i, f] of imgsIn.entries()) {
@@ -653,46 +745,137 @@ async function addPhotos(list) {
       const file = `photo-${stamp()}.jpg`;
       addFile(`photos/${file}`, full);
       addFile(`photos/thumbs/${file}`, thumb);
-      added.push({ file, w: full.w, h: full.h, series: "fuji", place: "", place_he: "", category: photoFilter === "all" ? "street" : photoFilter, _new: true });
+      const p = { file, w: full.w, h: full.h, series: "fuji", place: pr ? pr.name : "", place_he: pr ? (pr.name_he || "") : "", _new: true };
+      if (cat !== "street") p.category = cat;
+      if (pr) p.project = pr.id;
+      added.push(p);
     } catch { toast(`לא הצלחתי לקרוא את ${f.name}. נסה JPEG או PNG.`, true); }
   }
   site.photos.unshift(...added);
   renderPhotos(); updateSaveBar();
-  Prog.done(`${added.length} תמונות מוכנות. מלא מקום וקטגוריה ולחץ "שמירה ופרסום באתר".`);
+  Prog.done(`${added.length} תמונות מוכנות. בדוק את הפרטים ולחץ "שמירה ופרסום באתר".`);
 }
 
+function deletePhotos(list) {
+  for (const p of list) {
+    site.photos.splice(site.photos.indexOf(p), 1);
+    dropFile("photos/" + p.file); dropFile("photos/thumbs/" + p.file);
+  }
+}
+
+$("#panel-photos").addEventListener("toggle", e => { if (e.target.id === "catsBox") renderPhotos.catsOpen = e.target.open; }, true);
 $("#panel-photos").addEventListener("change", e => {
   if (e.target.id === "addPhotos") { addPhotos(e.target.files); return; }
   const card = e.target.closest(".ph");
   if (card && e.target.dataset.k) {
     setPhoto(card, e.target);
-    if (e.target.dataset.k === "series") renderPhotos();
+    if (["series", "category", "project"].includes(e.target.dataset.k)) { renderPhotos(); updateSaveBar(); }
+  }
+  const prc = e.target.closest(".pr");
+  if (prc && e.target.dataset.p === "category") {
+    const pr = prOf(prc.dataset.pr);
+    pr.category = e.target.value;
+    site.photos.filter(p => p.project === pr.id).forEach(p => { if (pr.category === "street") delete p.category; else p.category = pr.category; });
+    renderPhotos(); updateSaveBar();
   }
 });
 $("#panel-photos").addEventListener("input", e => {
   const card = e.target.closest(".ph");
   if (card && e.target.dataset.k && e.target.tagName === "INPUT") setPhoto(card, e.target);
+  const row = e.target.closest(".cat");
+  if (row && e.target.dataset.c) site.categories.find(c => c.id === row.dataset.cat)[e.target.dataset.c] = e.target.value;
+  const prc = e.target.closest(".pr");
+  if (prc && e.target.dataset.p && e.target.tagName === "INPUT") {
+    const pr = prOf(prc.dataset.pr), k = e.target.dataset.p, v = e.target.value.trim();
+    if (k === "href") { if (v) pr.link = { text: v.replace(/^https?:\/\/(www\.)?/, "").replace(/^instagram\.com\/([^/?]+).*/, "@$1").replace(/\/$/, ""), href: /^https?:\/\//.test(v) ? v : "https://" + v }; else delete pr.link; }
+    else pr[k] = e.target.value;
+  }
 });
 function setPhoto(card, t) {
   const p = site.photos[+card.dataset.i], k = t.dataset.k;
   if (t.value === "" && k !== "place") delete p[k]; else p[k] = t.value;
-  if (k === "category" && t.value === "street") delete p.category;
+  if (k === "category") {
+    if (t.value === "street") delete p.category;
+    if (p.project && (prOf(p.project) || {}).category !== t.value) delete p.project;
+  }
+  if (k === "project" && p.project) { const pr = prOf(p.project); if (pr.category === "street") delete p.category; else p.category = pr.category; }
   if (k === "series" && t.value !== "other") delete p.camera;
 }
+$("#panel-photos").addEventListener("submit", e => {
+  e.preventDefault();
+  const f = e.target, name = f.name.value.trim(), name_he = f.name_he.value.trim();
+  if (!name) return;
+  if (f.id === "addCat") {
+    const id = slugify(name, [...site.categories.map(c => c.id), "all"]);
+    site.categories.push({ id, name, name_he });
+    photoFilter = id; photoProject = "";
+    toast(`הקטגוריה "${name_he || name}" נוספה. עכשיו אפשר להעלות אליה תמונות.`);
+  } else if (f.id === "addProject") {
+    const id = slugify(name, site.projects.map(p => p.id));
+    site.projects.push({ id, category: f.category.value, name, name_he, cover: "" });
+    photoFilter = f.category.value; photoProject = id;
+    toast(`האירוע "${name_he || name}" נוצר. גרור אליו תמונות בתיבה למטה.`);
+  }
+  renderPhotos(); updateSaveBar();
+  if (f.id === "addProject") $("#photosHead").scrollIntoView({ behavior: "smooth" });
+});
 $("#panel-photos").addEventListener("click", e => {
-  const f = e.target.dataset.filter;
-  if (f) { photoFilter = f; renderPhotos(); return; }
-  const card = e.target.closest(".ph");
-  const act = e.target.dataset.act;
+  const b = e.target.closest("button");
+  if (!b) return;
+  if (b.dataset.filter) { photoFilter = b.dataset.filter; photoProject = ""; renderPhotos(); return; }
+  if (b.hasAttribute("data-clearpr")) { photoProject = ""; renderPhotos(); return; }
+
+  // categories
+  const row = b.closest(".cat");
+  if (row && b.dataset.cact) {
+    const C = site.categories, i = C.findIndex(c => c.id === row.dataset.cat), c = C[i];
+    if (b.dataset.cact === "left" && i > 0) [C[i - 1], C[i]] = [C[i], C[i - 1]];
+    else if (b.dataset.cact === "right" && i < C.length - 1) [C[i + 1], C[i]] = [C[i], C[i + 1]];
+    else if (b.dataset.cact === "del") {
+      if (C.length === 1) { toast("צריך להישאר לפחות קטגוריה אחת.", true); return; }
+      const ph = site.photos.filter(p => catOf(p) === c.id), prs = site.projects.filter(p => p.category === c.id);
+      if (!confirm(`למחוק את הקטגוריה "${c.name_he || c.name}"?` + (ph.length || prs.length ? `\n\nיימחקו איתה גם ${ph.length} תמונות${prs.length ? ` ו-${prs.length} אירועים` : ""}. כדי לשמור תמונות, קודם תעביר אותן לקטגוריה אחרת.` : ""))) return;
+      deletePhotos(ph);
+      site.projects = site.projects.filter(p => p.category !== c.id);
+      C.splice(i, 1);
+      toast(`הקטגוריה נמחקה. זה יעלה לאתר רק אחרי "שמירה ופרסום באתר".`);
+    } else return;
+    renderPhotos(); updateSaveBar(); return;
+  }
+
+  // events
+  const prc = b.closest(".pr");
+  if (prc && b.dataset.pact) {
+    const pr = prOf(prc.dataset.pr);
+    if (b.dataset.pact === "show") {
+      photoProject = photoProject === pr.id ? "" : pr.id; photoFilter = pr.category;
+      renderPhotos();
+      if (photoProject) $("#photosHead").scrollIntoView({ behavior: "smooth" });
+      return;
+    }
+    if (b.dataset.pact === "del") {
+      const ph = site.photos.filter(p => p.project === pr.id);
+      if (!confirm(`למחוק את האירוע "${pr.name_he || pr.name}"${ph.length ? ` עם כל ${ph.length} התמונות שלו` : ""}?\n\nזה יעלה לאתר רק אחרי "שמירה ופרסום באתר".`)) return;
+      deletePhotos(ph);
+      site.projects.splice(site.projects.indexOf(pr), 1);
+      if (photoProject === pr.id) photoProject = "";
+      toast(`האירוע נמחק${ph.length ? ` עם ${ph.length} תמונות` : ""}.`);
+      renderPhotos(); updateSaveBar(); return;
+    }
+  }
+
+  // photos
+  const card = b.closest(".ph");
+  const act = b.dataset.act;
   if (!card || !act) return;
   const i = +card.dataset.i, L = site.photos;
   if (act === "top") L.unshift(L.splice(i, 1)[0]);
   else if (act === "up" && i > 0) [L[i - 1], L[i]] = [L[i], L[i - 1]];
   else if (act === "down" && i < L.length - 1) [L[i + 1], L[i]] = [L[i], L[i + 1]];
+  else if (act === "cover") prOf(L[i].project).cover = L[i].file;
   else if (act === "del") {
     if (!confirm("למחוק את התמונה מהאתר?")) return;
-    const p = L.splice(i, 1)[0];
-    dropFile("photos/" + p.file); dropFile("photos/thumbs/" + p.file);
+    deletePhotos([L[i]]);
   } else return;
   renderPhotos(); updateSaveBar();
 });
@@ -1007,7 +1190,7 @@ if (localStorage.getItem(TOKEN_KEY)) start(); else showLogin();
 // Click a photo to see it big
 // =====================================================================
 document.addEventListener("click", e => {
-  const img = e.target.closest(".pic img, .ph img");
+  const img = e.target.closest(".pic img, .ph img, .pr__img img");
   if (!img) return;
   $("#zoomImg").src = img.dataset.full || img.src;
   $("#zoom").hidden = false;

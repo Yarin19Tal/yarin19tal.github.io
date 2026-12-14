@@ -14,17 +14,30 @@ const HERO_CAPTION = "Italy · Fuji X100V";   // Hebrew version is in i18n.js
 
 // Shoots shown as their own gallery inside Fashion / Events.
 // Give photos `project: "<id>"` to put them in one. `cover` is the card photo.
-const PROJECTS = {
-  "zetss-vintage": {
-    name: "Zetss Vintage",
-    cover: "fashion-01.jpg",
-    link: { text: "@zetss_vintage", href: "https://www.instagram.com/zetss_vintage/" },
-  },
-  "ofir-18": {
-    name: "Ofir's 18th",
-    cover: "events-ofir-14.jpg",
-  },
-};
+// (Edited in admin.html: SITE.projects. These are only the fallback.)
+const PROJECTS = (window.SITE && Array.isArray(window.SITE.projects))
+  ? Object.fromEntries(window.SITE.projects.map(p => [p.id, p]))
+  : {
+    "zetss-vintage": {
+      name: "Zetss Vintage",
+      cover: "fashion-01.jpg",
+      link: { text: "@zetss_vintage", href: "https://www.instagram.com/zetss_vintage/" },
+    },
+    "ofir-18": {
+      name: "Ofir's 18th",
+      cover: "events-ofir-14.jpg",
+    },
+  };
+const prName = pr => (LANG === "he" && pr.name_he) ? pr.name_he : T(pr.name || "");
+
+// Categories (the buttons above the gallery), edited in admin.html: SITE.categories
+const escH = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+if (window.SITE && Array.isArray(window.SITE.categories) && window.SITE.categories.length) {
+  const wrap = document.querySelector(".work__filters");
+  wrap.innerHTML = window.SITE.categories.map((c, i) =>
+    `<button type="button" data-filter="${escH(c.id)}" aria-pressed="${i === 0}">${escH(LANG === "he" && c.name_he ? c.name_he : T(c.name))}</button>`).join("");
+  document.getElementById("workTitle").textContent = wrap.querySelector("button").textContent;
+}
 
 const CAMERAS = { fuji: "Fuji X100V", ricoh: "Ricoh GR", bw: "Ricoh GR" };
 
@@ -45,7 +58,7 @@ const gallery = document.getElementById("gallery");
 const countEl = document.getElementById("workCount");
 const label = p => p.place ? (LANG === "he" && p.place_he ? p.place_he : T(p.place)) : (p.category && p.category !== "street" ? "" : T("Untitled"));
 const cam = p => p.camera || CAMERAS[p.series];
-let filter = "street";
+let filter = (document.querySelector(".work__filters button") || { dataset: { filter: "street" } }).dataset.filter;
 let project = null;   // open shoot inside Fashion / Events, or null for the list of shoots
 
 const figures = photos.map((p, i) => {
@@ -78,10 +91,10 @@ function projectCards(ids) {
   wrap.innerHTML = ids.map(id => {
     const pr = PROJECTS[id] || { name: id };
     const n = photos.filter(p => p.project === id).length;
-    const cover = pr.cover || photos.find(p => p.project === id).file;
+    const cover = (pr.cover && photos.some(p => p.file === pr.cover && p.project === id)) ? pr.cover : photos.find(p => p.project === id).file;
     return `<button type="button" class="project-card" data-project="${id}">
       <span class="project-card__img" style="background-image:url('photos/thumbs/${cover}')"></span>
-      <span class="project-card__name">${pr.name}</span>
+      <span class="project-card__name">${escH(prName(pr))}</span>
       <span class="project-card__count">${n === 1 ? T("1 photograph") : T("{n} photographs", { n })}</span>
     </button>`;
   }).join("");
@@ -119,8 +132,8 @@ function layout() {
     const pr = PROJECTS[project] || { name: project };
     bar_.hidden = false;
     bar_.innerHTML = `<button type="button" class="project-bar__back">← ${document.getElementById("workTitle").textContent}</button>
-      <h3 class="project-bar__name">${pr.name}</h3>
-      ${pr.link ? `<a class="project-bar__link" href="${pr.link.href}" target="_blank" rel="noopener">${pr.link.text}</a>` : "<span></span>"}`;
+      <h3 class="project-bar__name">${escH(prName(pr))}</h3>
+      ${pr.link && pr.link.href ? `<a class="project-bar__link" href="${escH(pr.link.href)}" target="_blank" rel="noopener">${escH(pr.link.text || pr.link.href)}</a>` : "<span></span>"}`;
     bar_.querySelector(".project-bar__back").onclick = () => { project = null; layout(); };
   } else {
     bar_.hidden = true;
