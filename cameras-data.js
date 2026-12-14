@@ -20,7 +20,7 @@ const CAMERA_CURRENCY = "₪";
 const BUY_LINK = "https://ig.me/m/digicam_il";
 const CAMERA_DEPOSIT_ILS = SITE_SHOP.deposit || 100;   // cameras are reserved online with this amount each; the rest is paid at pickup
 const CANCEL_HOURS = SITE_SHOP.cancelHours || 24;      // reservation refunded in full if cancelled this many hours before pickup
-const CAMERAS_IN_BAG = true;    // true = cameras go in the bag and are paid online with PayPal
+const CAMERAS_IN_BAG = false;   // false = gear is reserved with Bit (shop.js); presets stay in the bag and are paid with PayPal
 
 const cameras = ((window.SITE && window.SITE.cameras) || []).map(c => ({ ...c }));
 cameras.forEach(c => { if (c.imgs && c.imgs.length && !c.img) c.img = c.imgs[0]; });   // the first photo is the main one

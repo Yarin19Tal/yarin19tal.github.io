@@ -356,6 +356,7 @@ async function start() {
     site.texts = site.texts || {};
     site.shop = site.shop || {};
     portfolioDefaults();
+    loadReservations(false).then(() => site && renderCameras());
     original = JSON.stringify(site);
     files = {}; removed = new Set();
     renderAll();
@@ -447,6 +448,35 @@ async function watchLive(updated) {
 // Cameras
 // =====================================================================
 const TYPES = { digital: "מצלמה דיגיטלית", film: "מצלמת פילם", lens: "עדשה" };
+// Bit reservations live on the server (not in the site file), so they work without "save".
+let resv = {};                                   // camera id → reservation (name, phone, email, code, until, paid…)
+let bitSettings = { bitPhone: "", holdHours: 3 };
+async function loadReservations(rerender = true) {
+  try {
+    const r = await api("/reservations");
+    resv = Object.fromEntries((r.list || []).map(x => [x.id, x]));
+    bitSettings = r.settings || bitSettings;
+  } catch (err) { if (err.message !== "login") console.warn("reservations:", err.message); }
+  if (rerender && site) renderCameras();
+}
+const ilTime = ms => new Date(ms).toLocaleString("he-IL", { timeZone: "Asia/Jerusalem", weekday: "short", day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" });
+function resvBox(c) {
+  const r = resv[c.id];
+  if (!r) return c.sold ? "" : `<div class="resv resv--none"><span>פנויה לשריון באתר</span>
+      <button type="button" class="link" data-resv="manual">סימון כמשוריינת (שריון בטלפון / אינסטגרם)</button></div>`;
+  const who = [r.name, r.phone && `<span dir="ltr">${esc(r.phone)}</span>`, r.email && `<a href="mailto:${esc(r.email)}" dir="ltr">${esc(r.email)}</a>`].filter(Boolean).map(x => x.startsWith("<") ? x : esc(x)).join(" · ");
+  if (!r.paid) return `<div class="resv resv--wait">
+      <strong>⏳ משוריינת, מחכה לתשלום בביט</strong>
+      <span>${who}</span>
+      <span>צריך להגיע: <b>₪${r.deposit}</b> עם הקוד <b>${esc(r.code)}</b> · עד ${ilTime(r.until)}. אם לא יגיע, השריון מתבטל לבד.</span>
+      <span class="resv__btns"><button type="button" class="btn btn--small" data-resv="paid">✓ הכסף הגיע</button>
+      <button type="button" class="btn btn--small btn--danger" data-resv="cancel">ביטול השריון</button></span></div>`;
+  return `<div class="resv resv--paid">
+      <strong>✓ משוריינת${r.manual ? " (ידנית)" : ", דמי השריון שולמו"}</strong>
+      <span>${who || "—"}${r.paidAt ? ` · שולם ${ilTime(r.paidAt)}` : ""}${r.price ? ` · יתרה לגבייה באיסוף: <b>₪${r.price - (r.deposit || 0)}</b>` : ""}</span>
+      <span class="resv__btns"><button type="button" class="btn btn--small" data-resv="pickup">נאספה, להעברה למלאי ישן</button>
+      <button type="button" class="btn btn--small btn--danger" data-resv="cancel">ביטול השריון, חזרה למכירה</button></span></div>`;
+}
 
 function cameraCard(c, i, list) {
   const pics = c.imgs && c.imgs.length ? c.imgs : (c.img ? [c.img] : []);
@@ -460,6 +490,7 @@ function cameraCard(c, i, list) {
         : `<button type="button" class="btn btn--small btn--ghost" data-act="restore">החזרה למדף</button>`}
       <button type="button" class="btn btn--small btn--danger" data-act="delete">מחיקה</button>
     </div>
+    ${list === "cameras" ? resvBox(c) : ""}
     <div class="fields">
       <label class="field">שם (באנגלית)<input dir="ltr" data-k="name" value="${esc(c.name)}"></label>
       <label class="field field--wide">שורת פרטים (באנגלית)<input dir="ltr" data-k="spec" value="${esc(c.spec)}"></label>
@@ -493,6 +524,17 @@ function renderCameras() {
       <label class="field">דמי שריון למצלמה (₪)<input type="number" min="0" step="1" dir="ltr" id="deposit" value="${s.deposit ?? 100}"></label>
       <label class="field">ביטול עם החזר עד (שעות לפני האיסוף)<input type="number" min="0" step="1" dir="ltr" id="cancelHours" value="${s.cancelHours ?? 24}"></label>
     </div></div>
+    <h2>שריון בביט</h2>
+    <div class="card">
+      <p class="hint">הקונה ממלא שם, טלפון ומייל, והמצלמה מסומנת מיד "משוריין" באתר. הוא מקבל את המספר שלך ואת הסכום להעברה בביט. כשהכסף מגיע, לוחצים "הכסף הגיע" בכרטיס של המצלמה. המספר לא מופיע באתר, רק למי שמשריין.</p>
+      <div class="fields">
+        <label class="field">מספר הביט שלך<input dir="ltr" inputmode="tel" id="bitPhone" value="${esc(bitSettings.bitPhone)}" placeholder="050-0000000"></label>
+        <label class="field">כמה שעות לשמור שריון עד שהכסף מגיע<input type="number" min="1" max="72" step="1" dir="ltr" id="holdHours" value="${bitSettings.holdHours}"></label>
+      </div>
+      <div class="row"><button type="button" class="btn btn--small" id="saveBit">שמירת הגדרות ביט</button>
+        ${bitSettings.bitPhone ? `<span class="hint" style="margin:0">השריון באתר פעיל.</span>` : `<span class="hint" style="margin:0;color:var(--red)">בלי מספר, כפתור השריון לא מופיע באתר.</span>`}
+        <button type="button" class="link" id="reloadResv">רענון סטטוס השריונים</button></div>
+    </div>
     <h2>על המדף</h2>
     <p class="hint">הסדר כאן הוא הסדר באתר. תמונות מוקטנות אוטומטית. התמונה הראשונה היא הראשית.</p>
     <label class="check"><input type="checkbox" id="studioBg" ${studioOn() ? "checked" : ""}> רקע סטודיו אוטומטי לתמונות חדשות (מוריד את הרקע ושם את המצלמה על רקע בהיר עם צל, כמו שאר המצלמות)</label>
@@ -519,7 +561,48 @@ $("#panel-cameras").addEventListener("input", e => {
 });
 $("#panel-cameras").addEventListener("change", e => { if (e.target.id === "showCameras") site.shop.showCameras = e.target.checked; });
 
-$("#panel-cameras").addEventListener("click", e => {
+$("#panel-cameras").addEventListener("click", async e => {
+  if (e.target.id === "saveBit") {
+    const phone = $("#bitPhone").value.trim();
+    if (phone && phone.replace(/\D/g, "").length < 9) { toast("מספר הביט לא נראה תקין.", true); return; }
+    try {
+      const r = await api("/settings", { method: "POST", body: JSON.stringify({ bitPhone: phone, holdHours: $("#holdHours").value }) });
+      bitSettings = r.settings; renderCameras();
+      toast(phone ? "הגדרות הביט נשמרו. השריון באתר פעיל." : "המספר נמחק. כפתור השריון לא יופיע באתר.");
+    } catch (err) { if (err.message !== "login") toast("לא נשמר: " + err.message, true); }
+    return;
+  }
+  if (e.target.id === "reloadResv") { await loadReservations(); toast("הסטטוס עודכן."); return; }
+  const rb = e.target.closest("[data-resv]");
+  if (rb) {
+    const card = rb.closest(".card[data-list]"), c = site[card.dataset.list][+card.dataset.i], r = resv[c.id], a = rb.dataset.resv;
+    try {
+      if (a === "paid") {
+        if (!confirm(`לאשר שהגיעו ₪${r.deposit} בביט מ-${r.name} (קוד ${r.code})?\n\n${r.name} יקבל/תקבל מייל שהתשלום התקבל.`)) return;
+        await api("/reservation", { method: "POST", body: JSON.stringify({ id: c.id, action: "paid" }) });
+        toast("מעולה. נשלח לקונה מייל שהתשלום התקבל.");
+      } else if (a === "cancel") {
+        if (!confirm(r.paid && !r.manual ? `לבטל את השריון של ${r.name}? המצלמה תחזור למכירה באתר.\n\nאת דמי השריון (₪${r.deposit}) צריך להחזיר לו/לה בביט בעצמך.` : "לבטל את השריון? המצלמה תחזור למכירה באתר.")) return;
+        await api("/reservation", { method: "POST", body: JSON.stringify({ id: c.id, action: "cancel" }) });
+        toast("השריון בוטל. המצלמה שוב זמינה באתר.");
+      } else if (a === "manual") {
+        const name = prompt("למי שמורה המצלמה? (שם, לא חובה)", "");
+        if (name === null) return;
+        await api("/reservation", { method: "POST", body: JSON.stringify({ id: c.id, action: "manual", name, item: c.name, price: c.price }) });
+        toast("המצלמה מסומנת \"משוריין\" באתר.");
+      } else if (a === "pickup") {
+        if (!confirm(`${c.name} נאספה? היא תעבור למלאי ישן ותסומן כנמכרה.\n\nכדי שתרד מהאתר צריך ללחוץ "שמירה ופרסום באתר".`)) return;
+        c.sold = true;
+        site.pastCameras = site.pastCameras || [];
+        site.pastCameras.unshift(site.cameras.splice(+card.dataset.i, 1)[0]);
+        renderCameras(); updateSaveBar();
+        toast("הועברה למלאי ישן. עכשיו \"שמירה ופרסום באתר\".");
+        return;
+      }
+      await loadReservations();
+    } catch (err) { if (err.message !== "login") toast("לא הצליח: " + err.message, true); }
+    return;
+  }
   if (e.target.id === "addCamera") {
     site.cameras.unshift({ id: "cam-" + stamp(), name: "", spec: "", price: null, condition: 9, type: "digital", imgs: [], _new: true });
     renderCameras(); updateSaveBar();
@@ -532,7 +615,10 @@ $("#panel-cameras").addEventListener("click", e => {
   const act = e.target.dataset.act, pic = e.target.dataset.pic;
   if (act === "up" || act === "down") { const j = act === "up" ? i - 1 : i + 1; [list[i], list[j]] = [list[j], list[i]]; }
   else if (act === "archive") { site.pastCameras = site.pastCameras || []; site.pastCameras.unshift(list.splice(i, 1)[0]); }
-  else if (act === "restore") { site.cameras.push(list.splice(i, 1)[0]); }
+  else if (act === "restore") {
+    site.cameras.push(list.splice(i, 1)[0]);
+    if (resv[c.id]) api("/reservation", { method: "POST", body: JSON.stringify({ id: c.id, action: "cancel" }) }).then(() => loadReservations()).catch(() => {});
+  }
   else if (act === "delete") {
     if (!confirm(`למחוק את "${c.name || "המצלמה"}" ואת התמונות שלה?`)) return;
     (c.imgs || (c.img ? [c.img] : [])).forEach(dropFile);

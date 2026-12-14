@@ -342,3 +342,35 @@ a.card__add { color: var(--ink); }
 
 .card__deposit { font-family: var(--mono); font-size: 12px; color: var(--ink); opacity: .75; }
 .card.he .card__deposit, .card__deposit.he { font-family: "Heebo", sans-serif; }
+
+/* ---------- Reserved (someone reserved it with Bit) ---------- */
+.card__badge--reserved { background: var(--red); color: #fff; }
+.card.is-reserved .card__frame { opacity: .75; }
+.card__reserved { font-family: var(--mono); font-size: 12.5px; color: var(--red); }
+.card.he .card__reserved, .card__reserved.he { font-family: "Heebo", sans-serif; }
+
+/* ---------- Reserve with Bit: dialog ---------- */
+.reserve { position: fixed; inset: 0; z-index: 70; background: rgba(10, 10, 10, .6); display: grid; place-items: center; padding: 16px; overflow-y: auto; }
+.reserve[hidden] { display: none; }
+.reserve__box { position: relative; background: var(--paper); color: var(--ink); width: min(460px, 100%); padding: 28px 26px 24px; border: 2px solid var(--ink); }
+.reserve__box h2 { margin: 0 0 6px; font-size: clamp(24px, 4vw, 32px); }
+.reserve__close { position: absolute; top: 10px; inset-inline-end: 12px; background: none; border: 0; font-size: 20px; cursor: pointer; color: var(--ink); }
+.reserve__item { font-family: var(--mono); font-size: 13px; text-transform: uppercase; margin: 0 0 14px; }
+.reserve__how { margin: 0 0 16px; padding-inline-start: 20px; font-size: 14px; display: grid; gap: 4px; }
+.reserve form { display: grid; gap: 10px; }
+.reserve label { display: grid; gap: 4px; font-family: var(--mono); font-size: 12px; text-transform: uppercase; }
+.reserve input:not([type=checkbox]) { font: inherit; font-size: 16px; text-transform: none; padding: 10px 12px; border: 1.5px solid var(--ink); background: #fff; border-radius: 0; }
+.reserve .reserve__agree { display: flex; gap: 8px; align-items: flex-start; text-transform: none; font-family: inherit; font-size: 13px; line-height: 1.45; }
+.reserve__agree input { margin-top: 3px; flex: none; }
+.reserve__go { margin-top: 6px; background: var(--ink); color: var(--paper); border: 0; padding: 13px 18px; font-family: var(--mono); font-size: 13px; text-transform: uppercase; letter-spacing: .04em; cursor: pointer; }
+.reserve__go:hover { background: var(--red); }
+.reserve__go:disabled { opacity: .5; cursor: default; }
+.reserve__err { margin: 0; color: var(--red); font-size: 14px; }
+.reserve__err a { color: inherit; }
+.reserve__pay { display: grid; gap: 8px; margin: 16px 0; padding: 14px; background: #fff; border: 1.5px solid var(--ink); }
+.reserve__pay div { display: flex; align-items: baseline; gap: 10px; }
+.reserve__pay span { font-family: var(--mono); font-size: 11px; text-transform: uppercase; min-width: 64px; opacity: .7; }
+.reserve__pay strong { font-size: 20px; }
+.reserve__copy { margin-inline-start: auto; background: none; border: 1px solid var(--ink); padding: 3px 10px; font-family: var(--mono); font-size: 11px; cursor: pointer; color: var(--ink); }
+.reserve__small { font-size: 13px; opacity: .8; margin: 0; }
+[dir="rtl"] .reserve__box, html[lang="he"] .reserve__box { font-family: "Heebo", sans-serif; }

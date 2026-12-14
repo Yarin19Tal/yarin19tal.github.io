@@ -209,6 +209,56 @@ const HE = {
   "Capture One files, sent to your email after payment.": "קבצים ל-Capture One, נשלחים למייל שלכם אחרי התשלום.",
   "{name} is already part of {set} in your bag.": "{name} כבר כלול ב-{set} שבסל שלך.",
   "Your single curves were swapped for {set}, which includes them.": "העקומות הבודדות הוחלפו ב-{set}, שכולל את כולן.",
+  // ---------- Thank-you page (after payment) ----------
+  "Thank you": "תודה",
+  "Your payment went through. Your Capture One curves are on their way to your inbox.":
+    "התשלום עבר בהצלחה. העקומות ל-Capture One בדרך למייל שלכם.",
+  "Your payment went through. Your Capture One curves are ready:": "התשלום עבר בהצלחה. העקומות ל-Capture One מוכנות:",
+  "Download": "להורדת",
+  "your curves": "העקומות",
+  "Save the file now. Your receipt is in your email.": "שמרו את הקובץ עכשיו. הקבלה נשלחה למייל שלכם.",
+  'Problem with the download? Email <a href="mailto:yarintal.digicam@gmail.com">yarintal.digicam@gmail.com</a> and I\'ll send it straight away.':
+    'בעיה בהורדה? כתבו לי ל-<a href="mailto:yarintal.digicam@gmail.com">yarintal.digicam@gmail.com</a> ואשלח לכם מיד.',
+  'I\'d love to see what you make. Tag <a href="https://www.instagram.com/yarin19tal/" target="_blank" rel="noopener">@yarin19tal</a>.':
+    'אשמח לראות מה תיצרו. תייגו אותי <a href="https://www.instagram.com/yarin19tal/" target="_blank" rel="noopener">@yarin19tal</a>.',
+  "Back to the photos": "חזרה לתמונות",
+  "Your PayPal payment went through for {item}.": "התשלום ב-PayPal עבור {item} עבר בהצלחה.",
+  "Your PayPal payment went through.": "התשלום ב-PayPal עבר בהצלחה.",
+  "Order {ref}": "הזמנה {ref}",
+  'Questions about your order? Email <a href="mailto:yarintal.digicam@gmail.com">yarintal.digicam@gmail.com</a>.':
+    'שאלות על ההזמנה? כתבו לי ל-<a href="mailto:yarintal.digicam@gmail.com">yarintal.digicam@gmail.com</a>.',
+  // ---------- Shop: reserve gear with Bit ----------
+  "Reserve with Bit": "שריון בביט",
+  "Reserve with {amount} by Bit · rest at pickup": "שריון ב-{amount} בביט · היתרה באיסוף",
+  "Reserved": "משוריין",
+  "Reserved · can't be ordered right now": "משוריין · לא ניתן להזמין כרגע",
+  "Leave your details and the item is held for you.": "משאירים פרטים, והפריט נשמר עבורכם.",
+  "Send the reservation amount with Bit. You'll see the number on the next screen.": "מעבירים את דמי השריון בביט. המספר יופיע במסך הבא.",
+  "Pay the rest at pickup, which we arrange together.": "את היתרה משלמים באיסוף, שנתאם יחד.",
+  "Full name": "שם מלא",
+  "Phone": "טלפון",
+  "Email": "מייל",
+  "Reserve": "לשריון",
+  "Reserving…": "משריין…",
+  "Close": "סגירה",
+  "I'll send {amount} with Bit within {hours} hours, and pay the rest ({rest}) at pickup. The reservation is refunded in full if I cancel up to {cancel} hours before the agreed pickup.":
+    "אעביר {amount} בביט תוך {hours} שעות, ואת היתרה ({rest}) אשלם באיסוף. דמי השריון מוחזרים במלואם בביטול עד {cancel} שעות לפני האיסוף שתואם.",
+  "Held for you": "שמור עבורכם",
+  "{name} is held for you. To lock it in, send the amount below with Bit and write the code in the note. The details are also in your email.":
+    "{name} שמור עבורכם. כדי לסגור את השריון, העבירו את הסכום בביט וכתבו את הקוד בהערה. הפרטים נשלחו גם למייל.",
+  "Amount": "סכום",
+  "Bit to": "ביט למספר",
+  "Note": "הערה",
+  "Copy": "העתקה",
+  "Copied ✓": "הועתק ✓",
+  "Got it": "הבנתי",
+  "Held until {time}. If the payment doesn't arrive by then, the item goes back on sale. Once it arrives I'll get back to you to arrange pickup.":
+    "השריון נשמר עד {time}. אם התשלום לא יגיע עד אז, הפריט יחזור למכירה. כשהתשלום יגיע אחזור אליכם לתיאום איסוף.",
+  "Someone just reserved this item. Sorry!": "מישהו שריין את הפריט הזה הרגע. מצטער!",
+  "Please check your name, phone and email.": "בדקו את השם, הטלפון והמייל.",
+  "Too many reservations from here. Try again later or send a message.": "יותר מדי שריונים מכאן. נסו שוב מאוחר יותר או שלחו הודעה.",
+  "Online reservation isn't working right now. <a href=\"{link}\" target=\"_blank\" rel=\"noopener\">Send a message</a> and I'll hold it for you.":
+    "השריון באתר לא עובד כרגע. <a href=\"{link}\" target=\"_blank\" rel=\"noopener\">שלחו הודעה</a> ואשמור את הפריט עבורכם.",
   "Shop presets →": "לפריסטים ←",
   "Shop cameras →": "למצלמות ←",
 };
@@ -300,7 +350,7 @@ function T(text, vars) {
     let n;
     while ((n = tw.nextNode())) {
       if (!HEBREW.test(n.nodeValue)) continue;
-      const block = n.parentElement.closest("p, li, dt, dd, h1, h2, h3, h4, label, legend, button");
+      const block = n.parentElement.closest("p, li, dt, dd, h1, h2, h3, h4, label, legend, button, a.btn");
       if (!block || block.closest(".lang") || block.classList.contains("he")) continue;
       block.dir = "rtl";
       block.classList.add("he");
