@@ -166,7 +166,7 @@ rdlg.innerHTML = `<div class="reserve__box" role="dialog" aria-modal="true" aria
       <label>${T("Phone")}<input name="phone" required inputmode="tel" autocomplete="tel" dir="ltr"></label>
       <label>${T("Email")}<input name="email" type="email" required autocomplete="email" dir="ltr"></label>
       <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-      <label class="reserve__agree"><input type="checkbox" required> <span id="reserveTerms"></span></label>
+      <label class="reserve__agree"><input type="checkbox" required> <span><span id="reserveTerms"></span> <a href="terms.html" target="_blank" rel="noopener">${T("Full terms")}</a></span></label>
       <button type="submit" class="reserve__go">${T("Reserve")}</button>
       <p class="reserve__err" id="reserveErr" role="alert" hidden></p>
     </form>

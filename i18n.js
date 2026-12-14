@@ -209,6 +209,8 @@ const HE = {
   "Capture One files, sent to your email after payment.": "קבצים ל-Capture One, נשלחים למייל שלכם אחרי התשלום.",
   "{name} is already part of {set} in your bag.": "{name} כבר כלול ב-{set} שבסל שלך.",
   "Your single curves were swapped for {set}, which includes them.": "העקומות הבודדות הוחלפו ב-{set}, שכולל את כולן.",
+  "Terms": "תקנון",
+  "Full terms": "לתקנון המלא",
   // ---------- Thank-you page (after payment) ----------
   "Thank you": "תודה",
   "Your payment went through. Your Capture One curves are on their way to your inbox.":
