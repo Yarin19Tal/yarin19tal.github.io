@@ -1,6 +1,6 @@
 // Site content, edited from admin.html. Keep this exact shape: one line "window.SITE = {...};"
 window.SITE = {
- "updated": "2026-12-08T16:08:58.627Z",
+ "updated": "2026-12-14T10:28:16.220Z",
  "texts": {
   "Film-inspired curves for <strong>Capture One</strong>, built to bring the mood of a real roll of film to digital street photos.": {
    "he": "פריסטים בהשראת פילם ל-<strong>Capture One</strong>, שנבנו כדי להביא את האווירה של פילם אמיתי."
@@ -39,6 +39,19 @@ window.SITE = {
   "cancelHours": 24
  },
  "cameras": [
+  {
+   "id": "cam-261214-lpy8",
+   "name": "Fujifilm X-E2 · Black",
+   "spec": "Body only · 16 MP APS-C · X-mount ",
+   "price": 1200,
+   "condition": 7,
+   "type": "digital",
+   "imgs": [
+    "assets/cameras/fujifilm-x-e2-black-261214-mf92.jpg",
+    "assets/cameras/fujifilm-x-e2-black-261214-8ilo.jpg",
+    "assets/cameras/fujifilm-x-e2-black-261214-dulo.jpg"
+   ]
+  },
   {
    "id": "fuji-xe4",
    "name": "Fujifilm X-E4 · silver",
@@ -1005,5 +1018,42 @@ window.SITE = {
    "mood_he": "",
    "desc_he": ""
   }
- }
+ },
+ "categories": [
+  {
+   "id": "street",
+   "name": "Street",
+   "name_he": "רחוב"
+  },
+  {
+   "id": "fashion",
+   "name": "Fashion",
+   "name_he": "אופנה"
+  },
+  {
+   "id": "events",
+   "name": "Events",
+   "name_he": "אירועים"
+  }
+ ],
+ "projects": [
+  {
+   "id": "zetss-vintage",
+   "category": "fashion",
+   "name": "Zetss Vintage",
+   "name_he": "",
+   "cover": "fashion-01.jpg",
+   "link": {
+    "text": "@zetss_vintage",
+    "href": "https://www.instagram.com/zetss_vintage/"
+   }
+  },
+  {
+   "id": "ofir-18",
+   "category": "events",
+   "name": "Ofir's 18th",
+   "name_he": "",
+   "cover": "events-ofir-14.jpg"
+  }
+ ]
 };
