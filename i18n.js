@@ -286,8 +286,14 @@ window.addEventListener("load", () => {
 const EDIT = (() => {
   try { return window.frameElement && window.frameElement.id === "editFrame" && window.parent.ADMIN_EDIT || null; } catch { return null; }
 })();
+// A visitor's own choice (the עב / EN button) always wins. With no choice yet, the DIGICAM shop opens in Hebrew.
+const HEBREW_FIRST = /\/shop(\.html)?$/.test(location.pathname);
 const LANG = EDIT ? EDIT.lang : (() => {
-  try { return localStorage.getItem("yt-lang") === "he" ? "he" : "en"; } catch { return "en"; }
+  try {
+    const saved = localStorage.getItem("yt-lang");
+    if (saved === "he" || saved === "en") return saved;
+  } catch {}
+  return HEBREW_FIRST ? "he" : "en";
 })();
 
 // Texts changed in admin.html (data/site.js → SITE.texts): { "English original": { en: "...", he: "..." } }
