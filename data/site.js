@@ -1,6 +1,6 @@
 // Site content, edited from admin.html. Keep this exact shape: one line "window.SITE = {...};"
 window.SITE = {
- "updated": "2026-12-14T10:28:16.220Z",
+ "updated": "2026-12-16T17:14:14.590Z",
  "texts": {
   "Film-inspired curves for <strong>Capture One</strong>, built to bring the mood of a real roll of film to digital street photos.": {
    "he": "פריסטים בהשראת פילם ל-<strong>Capture One</strong>, שנבנו כדי להביא את האווירה של פילם אמיתי."
@@ -31,6 +31,12 @@ window.SITE = {
   },
   "Pickup coordinated with you by email": {
    "he": "את האיסוף נתאם איתכם במייל או בטלפון"
+  },
+  "My main camera. Most of the color photos on this site, from Naples to Ko Phangan, were made with it.": {
+   "he": "המצלמה הראשית שלי. רוב תמונות שלי צולמו איתה ואין מפגש חברתי או משפחתי שהיא לא נמצאת איתי, כיפית קלילה ולא מצריכה עריכה."
+  },
+  "The one that's always in my pocket. The Israel series and the black & white frames are shot on it.": {
+   "he": "המצלמה הקטנה ביותר שלי שיש לה חיישן APS-C , עדשה חדה, השחור לבן מדהים והיא פשוט נכנסת בכל כיס"
   }
  },
  "shop": {
