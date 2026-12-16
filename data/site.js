@@ -3,40 +3,52 @@ window.SITE = {
  "updated": "2026-12-16T17:14:14.590Z",
  "texts": {
   "Film-inspired curves for <strong>Capture One</strong>, built to bring the mood of a real roll of film to digital street photos.": {
-   "he": "פריסטים בהשראת פילם ל-<strong>Capture One</strong>, שנבנו כדי להביא את האווירה של פילם אמיתי."
+   "he": "פריסטים בהשראת פילם ל-<strong>Capture One</strong>, שנבנו כדי להביא את האווירה של פילם אמיתי.",
+   "en": "Film-inspired presets for <strong>Capture One</strong>, built to bring the mood of real film."
   },
   "Digital files are clean, sharp and a little cold. Film isn't. It rolls off highlights softly, shifts colors in the shadows and adds grain that makes a frame feel like a moment instead of a file.": {
-   "he": "היום רוב המצלמות הדיגיטליות מוציאות קבצים נקיים, חדים וקצת קרים. פילם לא. הוא מרכך את האזורים הבהירים, מזיז את הצבעים בצללים ומוסיף גרעיניות שגורמת לפריים להרגיש חי."
+   "he": "היום רוב המצלמות הדיגיטליות מוציאות קבצים נקיים, חדים וקצת קרים. פילם לא. הוא מרכך את האזורים הבהירים, מזיז את הצבעים בצללים ומוסיף גרעיניות שגורמת לפריים להרגיש חי.",
+   "en": "Today most digital cameras produce files that are clean, sharp and a little cold. Film isn't. It softens the highlights, shifts colors in the shadows and adds grain that makes a frame feel alive."
   },
   "I built these curves on my own street photos, chasing the soft highlights, lifted blacks and gentle color shifts of film. They're tone curves only, so they sit on top of your own white balance, color and grain.": {
-   "he": "בניתי את העקומות האלה על התמונות שלי, כדי להשיג את את המראה של צילום בפילים בלי להוציא מאות שקלים על פיתוח פילים"
+   "he": "בניתי את העקומות האלה על התמונות שלי, כדי להשיג את המראה של צילום בפילם בלי להוציא מאות שקלים על פיתוח.",
+   "en": "I built these curves on my own photos, to get the look of shooting film without spending hundreds of shekels on developing."
   },
   "Opens up the shadows and lower mids while keeping true blacks and whites. Clean and bright, a light touch for everyday street light.": {
-   "he": "מרימה קצת את הצללים והטונים הנמוכים ושומרת על שחור ולבן אמיתיים. נותנת מראה נקי ובהיר."
+   "he": "מרימה קצת את הצללים והטונים הנמוכים ושומרת על שחור ולבן אמיתיים. נותנת מראה נקי ובהיר.",
+   "en": "Lifts the shadows and lower tones a little while keeping true blacks and whites. A clean, bright look."
   },
   "Opens up the shadows and pulls pure white down to a soft cream, with a hint of red in the blacks and warmer highlights. A faded print look that flatters skin.": {
-   "he": "מעלה את הצללים ומשנה את הלבן לגוון קרמי , עם נגיעה של אדום בשחורים ואזורים בהירים חמים יותר. לוק של הדפסה דהויה שמחמיא לגווני עור."
+   "he": "מעלה את הצללים ומשנה את הלבן לגוון קרמי, עם נגיעה של אדום בשחורים ואזורים בהירים חמים יותר. לוק של הדפסה דהויה שמחמיא לגווני עור.",
+   "en": "Lifts the shadows and turns white into a soft cream, with a hint of red in the blacks and warmer highlights. A faded-print look that flatters skin tones."
   },
   "A neutral matte fade: blacks lifted just off pure black, deeper shadows against brighter mids, and whites rolled down to soft grey. No color shift.": {
-   "he": "מראה דהוי יותר, שחורים שמורמים מעט , צללים עמוקים יותר, גווני צבעים מודגשים יותר , ולבנים שיורדים לאפור רך."
+   "he": "מראה דהוי יותר: שחורים שמורמים מעט, צללים עמוקים יותר, צבעים מודגשים יותר, ולבנים שיורדים לאפור רך.",
+   "en": "A more faded look: slightly lifted blacks, deeper shadows, bolder colors, and whites that roll down to a soft grey."
   },
   "The matte fade of III with cool, teal-leaning shadows and slightly warmer highlights.": {
-   "he": "צללים קרירים שנוטים לטורקיז ואזורים בהירים קצת חמים יותר."
+   "he": "צללים קרירים שנוטים לטורקיז ואזורים בהירים קצת חמים יותר.",
+   "en": "Cool shadows that lean toward teal, with slightly warmer highlights."
   },
   "The most faded curve in the set: compressed highlights and a warm, yellow cast, like an old print from a shoebox.": {
-   "he": "הכי קרוב לפילים אזורים בהירים דחוסים וגוון צהבהב וחם."
+   "he": "הכי קרוב לפילם: אזורים בהירים דחוסים וגוון צהבהב וחם.",
+   "en": "The closest to film: compressed highlights and a warm, yellowish cast."
   },
   "Digital cameras, pocket digicams & lenses. Every one cleaned, tested and shot before it reaches you.": {
-   "he": "מצלמות דיגיטליות קטנות וציוד צילום. כל מצלמה מנוקה ונבדקת לפני שהיא מגיעה אליכם."
+   "he": "מצלמות דיגיטליות קטנות וציוד צילום. כל מצלמה מנוקה ונבדקת לפני שהיא מגיעה אליכם.",
+   "en": "Small digital cameras and photo gear. Every camera is cleaned and tested before it reaches you."
   },
   "Pickup coordinated with you by email": {
-   "he": "את האיסוף נתאם איתכם במייל או בטלפון"
+   "he": "את האיסוף נתאם איתכם במייל או בטלפון",
+   "en": "We'll arrange pickup with you by email or phone"
   },
   "My main camera. Most of the color photos on this site, from Naples to Ko Phangan, were made with it.": {
-   "he": "המצלמה הראשית שלי. רוב תמונות שלי צולמו איתה ואין מפגש חברתי או משפחתי שהיא לא נמצאת איתי, כיפית קלילה ולא מצריכה עריכה."
+   "he": "המצלמה הראשית שלי. רוב התמונות שלי צולמו איתה, ואין מפגש חברתי או משפחתי שהיא לא איתי. כיפית, קלילה ולא מצריכה עריכה.",
+   "en": "My main camera. Most of my photos were taken with it, and there's no get-together with friends or family where it isn't with me. Fun, light, and no editing needed."
   },
   "The one that's always in my pocket. The Israel series and the black & white frames are shot on it.": {
-   "he": "המצלמה הקטנה ביותר שלי שיש לה חיישן APS-C , עדשה חדה, השחור לבן מדהים והיא פשוט נכנסת בכל כיס"
+   "he": "המצלמה הקטנה ביותר שלי עם חיישן APS-C. עדשה חדה, שחור-לבן מדהים, והיא פשוט נכנסת לכל כיס.",
+   "en": "My smallest camera with an APS-C sensor. A sharp lens, stunning black & white, and it fits in any pocket."
   }
  },
  "shop": {

@@ -1082,6 +1082,7 @@ function renderTexts() {
       </div>
       <p class="hint ed__hint">לוחצים על טקסט בעמוד, כותבים, ולוחצים מחוץ לו. טקסט ששונה מסומן בצהוב. טקסט שלא מסומן במסגרת כשעוברים עליו (שם מצלמה, מחיר) משתנה בלשונית שלו. בסוף: <b>שמירה ופרסום באתר</b> למטה.</p>
       <div class="ed__stage" id="edStage"><iframe id="editFrame" title="תצוגת העמוד לעריכה"></iframe><div class="ed__loading" id="edLoading">טוען את העמוד…</div></div>
+      <div class="tr" id="trBox" aria-live="polite"></div>
       <p class="ed__more"><button type="button" class="link" id="edList">טקסטים שלא רואים בעמוד (הודעות, שגיאות, מיילים): רשימה מלאה</button></p>
       <div id="textListWrap" hidden></div>`;
     $("#editFrame").addEventListener("load", wireFrame);
@@ -1200,6 +1201,7 @@ function startEdit(el, info, doc, x, y) {
     if (now === before) return;
     setText(info.k, ED.lang, now);
     el.classList.toggle("ed-changed", !!site.texts[info.k]);
+    autoTranslate(info.k, ED.lang, now);
     // the same text elsewhere on this page changes with it
     doc.querySelectorAll("[data-ed]").forEach(o => { if (o !== el && normT(info.html ? o.innerHTML : o.textContent) === before) { info.html ? (o.innerHTML = el.innerHTML) : (o.textContent = el.textContent); o.classList.toggle("ed-changed", !!site.texts[info.k]); } });
     updateSaveBar();
@@ -1268,6 +1270,67 @@ $("#panel-texts").addEventListener("input", e => {
   clearTimeout(renderTextList.f);
   renderTextList.f = setTimeout(() => loadFrame(true), 1200);
 });
+
+$("#panel-texts").addEventListener("change", e => {
+  const ta = e.target.closest(".txt textarea");
+  if (!ta) return;
+  autoTranslate(ta.closest(".txt").dataset.key, ta.dataset.lang, ta.value);
+});
+
+// ---------- One edit, both languages: the other language is translated automatically ----------
+// The translation is saved right away (so the two languages never drift apart), and shown in a box
+// where it can be corrected or undone.
+const LANG_NAME = { en: "אנגלית", he: "עברית" };
+const shownText = (k, lang) => { const o = site.texts[k] || {}; return o[lang] ?? (lang === "en" ? k : (HE[k] ?? k)); };
+async function autoTranslate(k, from, value) {
+  const to = from === "he" ? "en" : "he";
+  const prev = (site.texts[k] || {})[to];                     // undefined = the original wording
+  const id = "tr" + Math.random().toString(36).slice(2, 8);
+  const box = $("#trBox");
+  if (!box) return;
+  box.querySelectorAll(".tr__item").forEach(x => { if (x.dataset.key === k) x.remove(); });
+  const item = document.createElement("div");
+  item.className = "tr__item is-busy"; item.id = id; item.dataset.key = k;
+  item.innerHTML = `<p class="tr__title">מתרגם ל${LANG_NAME[to]}…</p><p class="tr__src">${esc(value)}</p>`;
+  box.prepend(item);
+  let out;
+  try {
+    const r = await api("/admin/translate", { method: "POST", body: JSON.stringify({ text: value, from, reference: shownText(k, to) }) });
+    if (!r.text) throw new Error(r.error || "translate");
+    out = r.text;
+  } catch (err) {
+    if (err.message === "login") return;
+    item.classList.remove("is-busy"); item.classList.add("is-error");
+    item.innerHTML = `<p class="tr__title">התרגום ל${LANG_NAME[to]} לא הצליח. ה${LANG_NAME[to]} נשארה כמו שהייתה.</p><p class="tr__src">${esc(value)}</p>
+      <div class="tr__btns"><button type="button" class="btn btn--small" data-tr-retry>לנסות שוב</button><button type="button" class="link" data-tr-close>סגירה</button></div>`;
+    item.querySelector("[data-tr-retry]").onclick = () => autoTranslate(k, from, value);
+    item.querySelector("[data-tr-close]").onclick = () => item.remove();
+    return;
+  }
+  if (!item.isConnected) return;                              // a newer edit of the same text took over
+  setText(k, to, out);
+  updateSaveBar();
+  afterTextChange(to);
+  item.classList.remove("is-busy");
+  item.innerHTML = `<p class="tr__title">✓ נשמר גם ב${LANG_NAME[to]}. אפשר לתקן כאן:</p>
+    <textarea class="tr__out" rows="2" ${to === "en" ? 'dir="ltr"' : 'dir="rtl"'}>${esc(out)}</textarea>
+    <div class="tr__btns"><button type="button" class="btn btn--small" data-tr-ok>אישור</button><button type="button" class="link" data-tr-undo>ביטול התרגום (להשאיר את ה${LANG_NAME[to]} הקודמת)</button></div>`;
+  const ta = item.querySelector("textarea");
+  ta.addEventListener("input", () => { setText(k, to, ta.value); updateSaveBar(); clearTimeout(item.t); item.t = setTimeout(() => afterTextChange(to), 900); });
+  item.querySelector("[data-tr-ok]").onclick = () => item.remove();
+  item.querySelector("[data-tr-undo]").onclick = () => {
+    const o = { ...(site.texts[k] || {}) };
+    if (prev === undefined) delete o[to]; else o[to] = prev;
+    if (Object.keys(o).length) site.texts[k] = o; else delete site.texts[k];
+    updateSaveBar(); afterTextChange(to); item.remove();
+  };
+}
+function afterTextChange(lang) {
+  const typing = document.activeElement && document.activeElement.closest && document.activeElement.closest("#textList");
+  if (ED.list && !typing) renderTextList();
+  const editing = (() => { try { return $("#editFrame").contentDocument.querySelector("[contenteditable]"); } catch { return null; } })();
+  if (ED.lang === lang && !editing) loadFrame(true);       // the preview shows the language that just changed
+}
 
 // ---------- Go ----------
 if (localStorage.getItem(TOKEN_KEY)) start(); else showLogin();

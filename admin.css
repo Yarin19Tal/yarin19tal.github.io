@@ -180,3 +180,16 @@ img { display: block; max-width: 100%; }
   .savebar #save { padding: 10px 12px; font-size: 14px; white-space: nowrap; }
   .tabs button { padding: 8px 12px; font-size: 15px; }
 }
+
+/* Automatic translation boxes under the page editor */
+.tr { display: grid; gap: 10px; margin: 12px 0 0; }
+.tr:empty { display: none; }
+.tr__item { border: 1px solid #d9d4c7; background: #fffdf5; border-radius: 10px; padding: 12px 14px; }
+.tr__item.is-busy { opacity: .75; }
+.tr__item.is-busy .tr__title::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-inline-end: 8px; border: 2px solid currentColor; border-top-color: transparent; border-radius: 50%; animation: trspin 0.8s linear infinite; vertical-align: -1px; }
+.tr__item.is-error { border-color: #d33; background: #fff4f4; }
+.tr__title { margin: 0 0 6px; font-weight: 700; font-size: 14px; }
+.tr__src { margin: 0; color: #777; font-size: 13px; }
+.tr__out { width: 100%; box-sizing: border-box; font: inherit; font-size: 15px; padding: 8px 10px; border: 1px solid #bbb; border-radius: 8px; resize: vertical; }
+.tr__btns { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; margin-top: 8px; }
+@keyframes trspin { to { transform: rotate(360deg); } }
