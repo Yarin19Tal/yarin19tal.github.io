@@ -214,6 +214,17 @@ const HE = {
   "Full terms": "לתקנון המלא",
   // ---------- Thank-you page (after payment) ----------
   "Thank you": "תודה",
+  // My Gear page
+  "What I carry on the street. Small, quiet cameras that don't get in the way.": "מה שאני לוקח איתי לרחוב. מצלמות קטנות ושקטות שלא מפריעות.",
+  "Camera": "מצלמה",
+  "Software": "תוכנה",
+  "26 MP APS-C · fixed 23mm f/2 (35mm equivalent)": "26MP · APS-C · עדשה קבועה 23mm f/2 · כמו 35mm",
+  "APS-C · fixed 28mm-equivalent lens": "APS-C · עדשה קבועה · כמו 28mm",
+  "My main camera. Most of the color photos on this site, from Naples to Ko Phangan, were made with it.": "המצלמה הראשית שלי. רוב תמונות הצבע באתר, מנאפולי ועד קו פנגן, צולמו בה.",
+  "The one that's always in my pocket. The Israel series and the black & white frames are shot on it.": "זו שתמיד בכיס. סדרת ישראל ותמונות השחור-לבן צולמו בה.",
+  "Where I edit, and where my Film Curves were made.": "כאן אני עורך, וכאן נוצרו ה-Film Curves שלי.",
+  "See the photos →": "לתמונות ←",
+  "See the Film Curves →": "ל-Film Curves ←",
   "Your payment went through. Your Capture One curves are on their way to your inbox.":
     "התשלום עבר בהצלחה. העקומות ל-Capture One בדרך למייל שלכם.",
   "Your payment went through. Your Capture One curves are ready:": "התשלום עבר בהצלחה. העקומות ל-Capture One מוכנות:",

@@ -41,7 +41,7 @@ document.getElementById("gearList").innerHTML = GEAR.map(g => `
     <div class="gear__text">
       <p class="gear__kind">${T(g.kind)}</p>
       <h2 class="gear__name">${g.name}</h2>
-      ${g.specs ? `<p class="gear__specs">${g.specs}</p>` : ""}
+      ${g.specs ? `<p class="gear__specs">${T(g.specs)}</p>` : ""}
       <p class="gear__note">${T(g.note)}</p>
       ${g.link ? `<a class="gear__link" href="${g.link.href}">${T(g.link.text)}</a>` : ""}
     </div>
