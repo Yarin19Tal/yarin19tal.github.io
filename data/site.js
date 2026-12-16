@@ -1,6 +1,6 @@
 // Site content, edited from admin.html. Keep this exact shape: one line "window.SITE = {...};"
 window.SITE = {
- "updated": "2026-12-16T17:14:14.590Z",
+ "updated": "2026-12-16T17:35:57.045Z",
  "texts": {
   "Film-inspired curves for <strong>Capture One</strong>, built to bring the mood of a real roll of film to digital street photos.": {
    "he": "פריסטים בהשראת פילם ל-<strong>Capture One</strong>, שנבנו כדי להביא את האווירה של פילם אמיתי.",
@@ -49,6 +49,9 @@ window.SITE = {
   "The one that's always in my pocket. The Israel series and the black & white frames are shot on it.": {
    "he": "המצלמה הקטנה ביותר שלי עם חיישן APS-C. עדשה חדה, שחור-לבן מדהים, והיא פשוט נכנסת לכל כיס.",
    "en": "My smallest camera with an APS-C sensor. A sharp lens, stunning black & white, and it fits in any pocket."
+  },
+  "What I carry on the street. Small, quiet cameras that don't get in the way.": {
+   "he": "המצלמות שאיתי תמיד :"
   }
  },
  "shop": {
