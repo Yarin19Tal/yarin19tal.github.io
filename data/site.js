@@ -122,392 +122,758 @@ window.SITE = {
    "w": 1776,
    "h": 1184,
    "series": "fuji",
-   "place": "Naples, Italy"
+   "place": "Naples, Italy",
+   "place_he": "נאפולי, איטליה"
   },
   {
    "file": "fuji-07.jpg",
    "w": 724,
    "h": 1086,
    "series": "fuji",
-   "place": "Ko Phangan, Thailand"
+   "place": "Ko Phangan, Thailand",
+   "place_he": "קו פנגן, תאילנד"
+  },
+  {
+   "file": "fuji-65.jpg",
+   "w": 2000,
+   "h": 1333,
+   "series": "fuji",
+   "place": "Naples, Italy",
+   "place_he": "נאפולי, איטליה"
+  },
+  {
+   "file": "xt30-05.jpg",
+   "w": 2000,
+   "h": 1333,
+   "series": "other",
+   "place": "Tel Aviv, Israel",
+   "place_he": "תל אביב, ישראל",
+   "camera": "Fuji X-T30"
   },
   {
    "file": "fuji-39.jpg",
    "w": 2000,
    "h": 1333,
    "series": "fuji",
-   "place": "Kfar Ma'as, Israel"
+   "place": "Kfar Ma'as, Israel",
+   "place_he": "כפר מעש, ישראל"
   },
   {
    "file": "fuji-13.jpg",
    "w": 1086,
    "h": 724,
    "series": "fuji",
-   "place": "Ko Phangan, Thailand"
+   "place": "Ko Phangan, Thailand",
+   "place_he": "קו פנגן, תאילנד"
+  },
+  {
+   "file": "fuji-82.jpg",
+   "w": 2000,
+   "h": 1333,
+   "series": "fuji",
+   "place": "Bari, Italy",
+   "place_he": "בארי, איטליה"
   },
   {
    "file": "ricoh-01.jpg",
    "w": 1180,
    "h": 665,
    "series": "ricoh",
-   "place": "Tel Aviv, Israel"
+   "place": "Tel Aviv, Israel",
+   "place_he": "תל אביב, ישראל"
+  },
+  {
+   "file": "fuji-101.jpg",
+   "w": 2000,
+   "h": 1333,
+   "series": "fuji",
+   "place": "Budapest, Hungary",
+   "place_he": "בודפשט, הונגריה"
   },
   {
    "file": "fuji-47.jpg",
    "w": 2000,
    "h": 1333,
    "series": "fuji",
-   "place": "Ko Phangan, Thailand"
+   "place": "Ko Phangan, Thailand",
+   "place_he": "קו פנגן, תאילנד"
   },
   {
    "file": "fuji-34.jpg",
    "w": 2000,
    "h": 1333,
    "series": "fuji",
-   "place": "Tel Aviv, Israel"
+   "place": "Tel Aviv, Israel",
+   "place_he": "תל אביב, ישראל"
+  },
+  {
+   "file": "fuji-66.jpg",
+   "w": 1333,
+   "h": 2000,
+   "series": "fuji",
+   "place": "Naples, Italy",
+   "place_he": "נאפולי, איטליה"
   },
   {
    "file": "fuji-24.jpg",
    "w": 1776,
    "h": 1184,
    "series": "fuji",
-   "place": "Ko Phangan, Thailand"
+   "place": "Ko Phangan, Thailand",
+   "place_he": "קו פנגן, תאילנד"
+  },
+  {
+   "file": "fuji-88.jpg",
+   "w": 2000,
+   "h": 1333,
+   "series": "fuji",
+   "place": "Turin, Italy",
+   "place_he": "טורינו, איטליה"
   },
   {
    "file": "fuji-57.jpg",
    "w": 1333,
    "h": 2000,
    "series": "fuji",
-   "place": "Bangkok, Thailand"
+   "place": "Bangkok, Thailand",
+   "place_he": "בנגקוק, תאילנד"
   },
   {
    "file": "fuji-28.jpg",
    "w": 1184,
    "h": 1776,
    "series": "fuji",
-   "place": "Naples, Italy"
+   "place": "Naples, Italy",
+   "place_he": "נאפולי, איטליה"
+  },
+  {
+   "file": "xt30-02.jpg",
+   "w": 2000,
+   "h": 1333,
+   "series": "other",
+   "place": "Sinai, Egypt",
+   "place_he": "סיני, מצרים",
+   "camera": "Fuji X-T30"
   },
   {
    "file": "fuji-35.jpg",
    "w": 1086,
    "h": 724,
    "series": "fuji",
-   "place": "Genoa, Italy"
+   "place": "Genoa, Italy",
+   "place_he": "גנואה, איטליה"
   },
   {
-   "file": "fuji-40.jpg",
+   "file": "fuji-95.jpg",
    "w": 2000,
    "h": 1333,
    "series": "fuji",
-   "place": "Tel Aviv, Israel"
+   "place": "Tel Aviv, Israel",
+   "place_he": "תל אביב, ישראל"
   },
   {
    "file": "fuji-03.jpg",
    "w": 1086,
    "h": 724,
    "series": "fuji",
-   "place": "Portofino, Italy"
+   "place": "Portofino, Italy",
+   "place_he": "פורטופינו, איטליה"
+  },
+  {
+   "file": "fuji-40.jpg",
+   "w": 2000,
+   "h": 1333,
+   "series": "fuji",
+   "place": "Tel Aviv, Israel",
+   "place_he": "תל אביב, ישראל"
+  },
+  {
+   "file": "fuji-67.jpg",
+   "w": 2000,
+   "h": 1333,
+   "series": "fuji",
+   "place": "Naples, Italy",
+   "place_he": "נאפולי, איטליה"
   },
   {
    "file": "ricoh-bw-02.jpg",
    "w": 1325,
    "h": 2000,
    "series": "bw",
-   "place": "Tel Aviv, Israel"
+   "place": "Tel Aviv, Israel",
+   "place_he": "תל אביב, ישראל"
+  },
+  {
+   "file": "fuji-76.jpg",
+   "w": 2000,
+   "h": 1333,
+   "series": "fuji",
+   "place": "Matera, Italy",
+   "place_he": "מטרה, איטליה"
   },
   {
    "file": "fuji-48.jpg",
    "w": 2000,
    "h": 1333,
    "series": "fuji",
-   "place": "Ko Phangan, Thailand"
+   "place": "Ko Phangan, Thailand",
+   "place_he": "קו פנגן, תאילנד"
+  },
+  {
+   "file": "fuji-78.jpg",
+   "w": 2000,
+   "h": 1333,
+   "series": "fuji",
+   "place": "Puglia, Italy",
+   "place_he": "פוליה, איטליה"
   },
   {
    "file": "fuji-27.jpg",
    "w": 1776,
    "h": 1184,
    "series": "fuji",
-   "place": "Ko Phangan, Thailand"
+   "place": "Ko Phangan, Thailand",
+   "place_he": "קו פנגן, תאילנד"
   },
   {
    "file": "fuji-15.jpg",
    "w": 1086,
    "h": 724,
    "series": "fuji",
-   "place": "Camogli, Italy"
+   "place": "Camogli, Italy",
+   "place_he": "קמולי, איטליה"
+  },
+  {
+   "file": "fuji-80.jpg",
+   "w": 2000,
+   "h": 1333,
+   "series": "fuji",
+   "place": "Polignano a Mare, Italy",
+   "place_he": "פוליניאנו א מארה, איטליה"
   },
   {
    "file": "fuji-58.jpg",
    "w": 2000,
    "h": 1333,
    "series": "fuji",
-   "place": "Bangkok, Thailand"
+   "place": "Bangkok, Thailand",
+   "place_he": "בנגקוק, תאילנד"
   },
   {
    "file": "fuji-33.jpg",
    "w": 1184,
    "h": 1776,
    "series": "fuji",
-   "place": "Naples, Italy"
+   "place": "Naples, Italy",
+   "place_he": "נאפולי, איטליה"
+  },
+  {
+   "file": "fuji-83.jpg",
+   "w": 1333,
+   "h": 2000,
+   "series": "fuji",
+   "place": "Bari, Italy",
+   "place_he": "בארי, איטליה"
   },
   {
    "file": "fuji-22.jpg",
    "w": 1776,
    "h": 1184,
    "series": "fuji",
-   "place": "Ko Phangan, Thailand"
+   "place": "Ko Phangan, Thailand",
+   "place_he": "קו פנגן, תאילנד"
+  },
+  {
+   "file": "fuji-93.jpg",
+   "w": 2000,
+   "h": 1333,
+   "series": "fuji",
+   "place": "Bangkok, Thailand",
+   "place_he": "בנגקוק, תאילנד"
   },
   {
    "file": "fuji-41.jpg",
    "w": 2000,
    "h": 1333,
    "series": "fuji",
-   "place": "Tel Aviv, Israel"
+   "place": "Tel Aviv, Israel",
+   "place_he": "תל אביב, ישראל"
   },
   {
    "file": "fuji-25.jpg",
    "w": 1184,
    "h": 1776,
    "series": "fuji",
-   "place": "Ko Phangan, Thailand"
+   "place": "Ko Phangan, Thailand",
+   "place_he": "קו פנגן, תאילנד"
+  },
+  {
+   "file": "fuji-97.jpg",
+   "w": 2000,
+   "h": 1333,
+   "series": "fuji",
+   "place": "Greece",
+   "place_he": "יוון"
   },
   {
    "file": "ricoh-03.jpg",
    "w": 1180,
    "h": 665,
    "series": "ricoh",
-   "place": "Tel Aviv, Israel"
+   "place": "Tel Aviv, Israel",
+   "place_he": "תל אביב, ישראל"
+  },
+  {
+   "file": "fuji-99.jpg",
+   "w": 2000,
+   "h": 1333,
+   "series": "fuji",
+   "place": "Athens, Greece",
+   "place_he": "אתונה, יוון"
   },
   {
    "file": "fuji-49.jpg",
    "w": 2000,
    "h": 1333,
    "series": "fuji",
-   "place": "Ko Phangan, Thailand"
+   "place": "Ko Phangan, Thailand",
+   "place_he": "קו פנגן, תאילנד"
   },
   {
    "file": "fuji-31.jpg",
    "w": 1184,
    "h": 1776,
    "series": "fuji",
-   "place": "Naples, Italy"
+   "place": "Naples, Italy",
+   "place_he": "נאפולי, איטליה"
   },
   {
    "file": "fuji-17.jpg",
    "w": 1086,
    "h": 724,
    "series": "fuji",
-   "place": "Portofino, Italy"
+   "place": "Portofino, Italy",
+   "place_he": "פורטופינו, איטליה"
+  },
+  {
+   "file": "fuji-68.jpg",
+   "w": 2000,
+   "h": 1333,
+   "series": "fuji",
+   "place": "Naples, Italy",
+   "place_he": "נאפולי, איטליה"
+  },
+  {
+   "file": "fuji-96.jpg",
+   "w": 2000,
+   "h": 1333,
+   "series": "fuji",
+   "place": "Tel Aviv, Israel",
+   "place_he": "תל אביב, ישראל"
   },
   {
    "file": "fuji-59.jpg",
    "w": 1333,
    "h": 2000,
    "series": "fuji",
-   "place": "Bangkok, Thailand"
+   "place": "Bangkok, Thailand",
+   "place_he": "בנגקוק, תאילנד"
   },
   {
    "file": "fuji-09.jpg",
    "w": 724,
    "h": 1086,
    "series": "fuji",
-   "place": "Ko Phangan, Thailand"
+   "place": "Ko Phangan, Thailand",
+   "place_he": "קו פנגן, תאילנד"
+  },
+  {
+   "file": "xe4-03.jpg",
+   "w": 2000,
+   "h": 1333,
+   "series": "other",
+   "place": "Budapest, Hungary",
+   "place_he": "בודפשט, הונגריה",
+   "camera": "Fuji X-E4"
   },
   {
    "file": "fuji-04.jpg",
    "w": 724,
    "h": 1086,
    "series": "fuji",
-   "place": "Camogli, Italy"
+   "place": "Camogli, Italy",
+   "place_he": "קמולי, איטליה"
+  },
+  {
+   "file": "fuji-69.jpg",
+   "w": 2000,
+   "h": 1333,
+   "series": "fuji",
+   "place": "Naples, Italy",
+   "place_he": "נאפולי, איטליה"
   },
   {
    "file": "fuji-42.jpg",
    "w": 2000,
    "h": 1333,
    "series": "fuji",
-   "place": "Rhodes, Greece"
+   "place": "Rhodes, Greece",
+   "place_he": "רודוס, יוון"
   },
   {
    "file": "fuji-30.jpg",
    "w": 1776,
    "h": 1184,
    "series": "fuji",
-   "place": "Naples, Italy"
+   "place": "Naples, Italy",
+   "place_he": "נאפולי, איטליה"
+  },
+  {
+   "file": "fuji-84.jpg",
+   "w": 2000,
+   "h": 1333,
+   "series": "fuji",
+   "place": "Bari, Italy",
+   "place_he": "בארי, איטליה"
   },
   {
    "file": "fuji-23.jpg",
    "w": 1776,
    "h": 1184,
    "series": "fuji",
-   "place": "Ko Phangan, Thailand"
+   "place": "Ko Phangan, Thailand",
+   "place_he": "קו פנגן, תאילנד"
+  },
+  {
+   "file": "fuji-70.jpg",
+   "w": 1333,
+   "h": 2000,
+   "series": "fuji",
+   "place": "Naples, Italy",
+   "place_he": "נאפולי, איטליה"
   },
   {
    "file": "fuji-50.jpg",
    "w": 1333,
    "h": 2000,
    "series": "fuji",
-   "place": "Ko Phangan, Thailand"
+   "place": "Ko Phangan, Thailand",
+   "place_he": "קו פנגן, תאילנד"
   },
   {
    "file": "ricoh-02.jpg",
    "w": 1182,
    "h": 666,
    "series": "ricoh",
-   "place": "Tel Aviv, Israel"
+   "place": "Tel Aviv, Israel",
+   "place_he": "תל אביב, ישראל"
+  },
+  {
+   "file": "fuji-89.jpg",
+   "w": 2000,
+   "h": 1333,
+   "series": "fuji",
+   "place": "Turin, Italy",
+   "place_he": "טורינו, איטליה"
   },
   {
    "file": "fuji-37.jpg",
    "w": 1086,
    "h": 724,
    "series": "fuji",
-   "place": "Portofino, Italy"
+   "place": "Portofino, Italy",
+   "place_he": "פורטופינו, איטליה"
+  },
+  {
+   "file": "fuji-91.jpg",
+   "w": 2000,
+   "h": 1333,
+   "series": "fuji",
+   "place": "Italy",
+   "place_he": "איטליה"
   },
   {
    "file": "fuji-60.jpg",
    "w": 2000,
    "h": 1333,
    "series": "fuji",
-   "place": "Bangkok, Thailand"
+   "place": "Bangkok, Thailand",
+   "place_he": "בנגקוק, תאילנד"
+  },
+  {
+   "file": "fuji-92.jpg",
+   "w": 2000,
+   "h": 1333,
+   "series": "fuji",
+   "place": "Thailand",
+   "place_he": "תאילנד"
   },
   {
    "file": "fuji-16.jpg",
    "w": 724,
    "h": 1086,
    "series": "fuji",
-   "place": "Ko Phangan, Thailand"
+   "place": "Ko Phangan, Thailand",
+   "place_he": "קו פנגן, תאילנד"
   },
   {
    "file": "fuji-38.jpg",
    "w": 724,
    "h": 1086,
    "series": "fuji",
-   "place": "Camogli, Italy"
+   "place": "Camogli, Italy",
+   "place_he": "קמולי, איטליה"
+  },
+  {
+   "file": "xt30-03.jpg",
+   "w": 2000,
+   "h": 1333,
+   "series": "other",
+   "place": "Sinai, Egypt",
+   "place_he": "סיני, מצרים",
+   "camera": "Fuji X-T30"
   },
   {
    "file": "fuji-43.jpg",
    "w": 2000,
    "h": 1333,
    "series": "fuji",
-   "place": "Rhodes, Greece"
+   "place": "Rhodes, Greece",
+   "place_he": "רודוס, יוון"
+  },
+  {
+   "file": "xe4-01.jpg",
+   "w": 2000,
+   "h": 1333,
+   "series": "other",
+   "place": "Tel Aviv, Israel",
+   "place_he": "תל אביב, ישראל",
+   "camera": "Fuji X-E4"
   },
   {
    "file": "fuji-32.jpg",
    "w": 1184,
    "h": 1776,
    "series": "fuji",
-   "place": "Naples, Italy"
+   "place": "Naples, Italy",
+   "place_he": "נאפולי, איטליה"
   },
   {
    "file": "fuji-26.jpg",
    "w": 1184,
    "h": 1776,
    "series": "fuji",
-   "place": "Ko Phangan, Thailand"
+   "place": "Ko Phangan, Thailand",
+   "place_he": "קו פנגן, תאילנד"
+  },
+  {
+   "file": "fuji-85.jpg",
+   "w": 2000,
+   "h": 1333,
+   "series": "fuji",
+   "place": "Bari, Italy",
+   "place_he": "בארי, איטליה"
   },
   {
    "file": "fuji-51.jpg",
    "w": 2000,
    "h": 1333,
    "series": "fuji",
-   "place": "Ko Phangan, Thailand"
+   "place": "Ko Phangan, Thailand",
+   "place_he": "קו פנגן, תאילנד"
+  },
+  {
+   "file": "fuji-71.jpg",
+   "w": 2000,
+   "h": 1333,
+   "series": "fuji",
+   "place": "Naples, Italy",
+   "place_he": "נאפולי, איטליה"
   },
   {
    "file": "ricoh-bw-01.jpg",
    "w": 2000,
    "h": 1325,
    "series": "bw",
-   "place": "Tel Aviv, Israel"
+   "place": "Tel Aviv, Israel",
+   "place_he": "תל אביב, ישראל"
   },
   {
    "file": "fuji-12.jpg",
    "w": 1086,
    "h": 724,
    "series": "fuji",
-   "place": "Portofino, Italy"
+   "place": "Portofino, Italy",
+   "place_he": "פורטופינו, איטליה"
+  },
+  {
+   "file": "xe4-04.jpg",
+   "w": 2000,
+   "h": 1333,
+   "series": "other",
+   "place": "Budapest, Hungary",
+   "place_he": "בודפשט, הונגריה",
+   "camera": "Fuji X-E4"
   },
   {
    "file": "fuji-61.jpg",
    "w": 1333,
    "h": 2000,
    "series": "fuji",
-   "place": "Bangkok, Thailand"
+   "place": "Bangkok, Thailand",
+   "place_he": "בנגקוק, תאילנד"
+  },
+  {
+   "file": "ricoh-bw-04.jpg",
+   "w": 2000,
+   "h": 1325,
+   "series": "bw",
+   "place": "Tel Aviv, Israel",
+   "place_he": "תל אביב, ישראל"
   },
   {
    "file": "fuji-21.jpg",
    "w": 1178,
    "h": 785,
    "series": "fuji",
-   "place": "Ko Phangan, Thailand"
+   "place": "Ko Phangan, Thailand",
+   "place_he": "קו פנגן, תאילנד"
   },
   {
    "file": "fuji-10.jpg",
    "w": 1086,
    "h": 724,
    "series": "fuji",
-   "place": "Tel Aviv, Israel"
+   "place": "Tel Aviv, Israel",
+   "place_he": "תל אביב, ישראל"
+  },
+  {
+   "file": "fuji-72.jpg",
+   "w": 2000,
+   "h": 1333,
+   "series": "fuji",
+   "place": "Naples, Italy",
+   "place_he": "נאפולי, איטליה"
   },
   {
    "file": "fuji-44.jpg",
    "w": 2000,
    "h": 1333,
    "series": "fuji",
-   "place": "Tel Aviv, Israel"
+   "place": "Tel Aviv, Israel",
+   "place_he": "תל אביב, ישראל"
+  },
+  {
+   "file": "fuji-77.jpg",
+   "w": 2000,
+   "h": 1333,
+   "series": "fuji",
+   "place": "Matera, Italy",
+   "place_he": "מטרה, איטליה"
   },
   {
    "file": "fuji-19.jpg",
    "w": 1086,
    "h": 724,
    "series": "fuji",
-   "place": "Portofino, Italy"
+   "place": "Portofino, Italy",
+   "place_he": "פורטופינו, איטליה"
   },
   {
    "file": "fuji-36.jpg",
    "w": 1086,
    "h": 724,
    "series": "fuji",
-   "place": "Bergamo, Italy"
+   "place": "Bergamo, Italy",
+   "place_he": "ברגמו, איטליה"
+  },
+  {
+   "file": "fuji-79.jpg",
+   "w": 2000,
+   "h": 1333,
+   "series": "fuji",
+   "place": "Puglia, Italy",
+   "place_he": "פוליה, איטליה"
   },
   {
    "file": "fuji-52.jpg",
    "w": 2000,
    "h": 1333,
    "series": "fuji",
-   "place": "Ko Phangan, Thailand"
+   "place": "Ko Phangan, Thailand",
+   "place_he": "קו פנגן, תאילנד"
+  },
+  {
+   "file": "fuji-81.jpg",
+   "w": 2000,
+   "h": 1333,
+   "series": "fuji",
+   "place": "Polignano a Mare, Italy",
+   "place_he": "פוליניאנו א מארה, איטליה"
   },
   {
    "file": "ricoh-04.jpg",
    "w": 1180,
    "h": 665,
    "series": "ricoh",
-   "place": "Tel Aviv, Israel"
+   "place": "Tel Aviv, Israel",
+   "place_he": "תל אביב, ישראל"
   },
   {
    "file": "fuji-18.jpg",
    "w": 724,
    "h": 1086,
    "series": "fuji",
-   "place": "Camogli, Italy"
+   "place": "Camogli, Italy",
+   "place_he": "קמולי, איטליה"
+  },
+  {
+   "file": "fuji-86.jpg",
+   "w": 1333,
+   "h": 2000,
+   "series": "fuji",
+   "place": "Bari, Italy",
+   "place_he": "בארי, איטליה"
   },
   {
    "file": "fuji-62.jpg",
    "w": 2000,
    "h": 1333,
    "series": "fuji",
-   "place": "Bangkok, Thailand"
+   "place": "Bangkok, Thailand",
+   "place_he": "בנגקוק, תאילנד"
   },
   {
    "file": "ricoh-bw-03.jpg",
    "w": 2000,
    "h": 1325,
    "series": "bw",
-   "place": "Kfar Ma'as, Israel"
+   "place": "Kfar Ma'as, Israel",
+   "place_he": "כפר מעש, ישראל"
+  },
+  {
+   "file": "fuji-94.jpg",
+   "w": 2000,
+   "h": 1333,
+   "series": "fuji",
+   "place": "Bangkok, Thailand",
+   "place_he": "בנגקוק, תאילנד"
   },
   {
    "file": "fuji-06.jpg",
    "w": 1086,
    "h": 724,
    "series": "fuji",
-   "place": "Tel Aviv, Israel"
+   "place": "Tel Aviv, Israel",
+   "place_he": "תל אביב, ישראל"
+  },
+  {
+   "file": "fuji-98.jpg",
+   "w": 2000,
+   "h": 1333,
+   "series": "fuji",
+   "place": "Greece",
+   "place_he": "יוון"
   },
   {
    "file": "xe2-01.jpg",
@@ -518,53 +884,101 @@ window.SITE = {
    "camera": "Fuji X-E2"
   },
   {
+   "file": "fuji-100.jpg",
+   "w": 2000,
+   "h": 1333,
+   "series": "fuji",
+   "place": "Athens, Greece",
+   "place_he": "אתונה, יוון"
+  },
+  {
    "file": "fuji-02.jpg",
    "w": 724,
    "h": 1086,
    "series": "fuji",
-   "place": "Bergamo, Italy"
+   "place": "Bergamo, Italy",
+   "place_he": "ברגמו, איטליה"
   },
   {
    "file": "fuji-53.jpg",
    "w": 2000,
    "h": 1333,
    "series": "fuji",
-   "place": "Ko Phangan, Thailand"
+   "place": "Ko Phangan, Thailand",
+   "place_he": "קו פנגן, תאילנד"
+  },
+  {
+   "file": "fuji-73.jpg",
+   "w": 2000,
+   "h": 1333,
+   "series": "fuji",
+   "place": "Naples, Italy",
+   "place_he": "נאפולי, איטליה"
   },
   {
    "file": "fuji-11.jpg",
    "w": 724,
    "h": 1086,
    "series": "fuji",
-   "place": "Camogli, Italy"
+   "place": "Camogli, Italy",
+   "place_he": "קמולי, איטליה"
+  },
+  {
+   "file": "ricoh-bw-05.jpg",
+   "w": 2000,
+   "h": 1325,
+   "series": "bw",
+   "place": "Tel Aviv, Israel",
+   "place_he": "תל אביב, ישראל"
   },
   {
    "file": "fuji-05.jpg",
    "w": 724,
    "h": 1086,
    "series": "fuji",
-   "place": "Piedmont, Italy"
+   "place": "Piedmont, Italy",
+   "place_he": "פיימונטה, איטליה"
   },
   {
    "file": "fuji-63.jpg",
    "w": 2000,
    "h": 1333,
    "series": "fuji",
-   "place": "Bangkok, Thailand"
+   "place": "Bangkok, Thailand",
+   "place_he": "בנגקוק, תאילנד"
+  },
+  {
+   "file": "fuji-90.jpg",
+   "w": 2000,
+   "h": 1333,
+   "series": "fuji",
+   "place": "Turin, Italy",
+   "place_he": "טורינו, איטליה"
   },
   {
    "file": "fuji-14.jpg",
    "w": 1466,
    "h": 977,
    "series": "fuji",
-   "place": "Italy"
+   "place": "Italy",
+   "place_he": "איטליה"
+  },
+  {
+   "file": "xt30-04.jpg",
+   "w": 2000,
+   "h": 1333,
+   "series": "other",
+   "place": "Sinai, Egypt",
+   "place_he": "סיני, מצרים",
+   "camera": "Fuji X-T30"
   },
   {
    "file": "fuji-01.jpg",
    "w": 724,
    "h": 1086,
    "series": "fuji",
-   "place": "Bergamo, Italy"
+   "place": "Bergamo, Italy",
+   "place_he": "ברגמו, איטליה"
   },
   {
    "file": "fuji-45.jpg",
@@ -574,18 +988,37 @@ window.SITE = {
    "place": ""
   },
   {
+   "file": "fuji-74.jpg",
+   "w": 1333,
+   "h": 2000,
+   "series": "fuji",
+   "place": "Naples, Italy",
+   "place_he": "נאפולי, איטליה"
+  },
+  {
    "file": "fuji-54.jpg",
    "w": 2000,
    "h": 1333,
    "series": "fuji",
-   "place": "Ko Phangan, Thailand"
+   "place": "Ko Phangan, Thailand",
+   "place_he": "קו פנגן, תאילנד"
+  },
+  {
+   "file": "xe4-05.jpg",
+   "w": 1333,
+   "h": 2000,
+   "series": "other",
+   "place": "Budapest, Hungary",
+   "place_he": "בודפשט, הונגריה",
+   "camera": "Fuji X-E4"
   },
   {
    "file": "fuji-64.jpg",
    "w": 1333,
    "h": 2000,
    "series": "fuji",
-   "place": "Bangkok, Thailand"
+   "place": "Bangkok, Thailand",
+   "place_he": "בנגקוק, תאילנד"
   },
   {
    "file": "xt30-01.jpg",
@@ -593,28 +1026,57 @@ window.SITE = {
    "h": 1333,
    "series": "other",
    "place": "Tel Aviv, Israel",
-   "camera": "Fuji X-T30"
+   "camera": "Fuji X-T30",
+   "place_he": "תל אביב, ישראל"
+  },
+  {
+   "file": "fuji-87.jpg",
+   "w": 2000,
+   "h": 1333,
+   "series": "fuji",
+   "place": "Bari, Italy",
+   "place_he": "בארי, איטליה"
   },
   {
    "file": "fuji-55.jpg",
    "w": 2000,
    "h": 1333,
    "series": "fuji",
-   "place": "Ko Phangan, Thailand"
+   "place": "Ko Phangan, Thailand",
+   "place_he": "קו פנגן, תאילנד"
+  },
+  {
+   "file": "xe4-02.jpg",
+   "w": 2000,
+   "h": 1333,
+   "series": "other",
+   "place": "Tel Aviv, Israel",
+   "place_he": "תל אביב, ישראל",
+   "camera": "Fuji X-E4"
+  },
+  {
+   "file": "fuji-75.jpg",
+   "w": 2000,
+   "h": 1333,
+   "series": "fuji",
+   "place": "Naples, Italy",
+   "place_he": "נאפולי, איטליה"
   },
   {
    "file": "fuji-46.jpg",
    "w": 2000,
    "h": 1333,
    "series": "fuji",
-   "place": "Tel Aviv, Israel"
+   "place": "Tel Aviv, Israel",
+   "place_he": "תל אביב, ישראל"
   },
   {
    "file": "fuji-56.jpg",
    "w": 1333,
    "h": 2000,
    "series": "fuji",
-   "place": "Ko Phangan, Thailand"
+   "place": "Ko Phangan, Thailand",
+   "place_he": "קו פנגן, תאילנד"
   },
   {
    "file": "fashion-01.jpg",
