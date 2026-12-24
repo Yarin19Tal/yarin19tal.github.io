@@ -37,7 +37,7 @@ const Cart = (() => {
     const cur = code();
     const p = typeof findProduct === "function" ? findProduct(id) : null;
     if (p) return { id: p.id, kind: "preset", name: T(p.name), price: Money.of(p.price, "USD", p, cur), was: Money.of(p.was, "USD", null, cur),
-      sub: p.id === BUNDLE.id ? T("All {n} Film Curves", { n: PRESETS.length }) : T("Capture One curve"), photo: p.afterPhoto || p.photo };
+      sub: p.id === PACK.id ? T("{n} Capture One styles + guide", { n: LOOKS.length }) : p.id === BUNDLE.id ? T("All {n} Film Curves", { n: PRESETS.length }) : T("Capture One curve"), photo: p.afterPhoto || p.photo };
     const c = typeof cameras !== "undefined" ? cameras.find(c => c.id === id) : null;
     if (c && !c.sold && c.price && typeof CAMERAS_IN_BAG !== "undefined" && CAMERAS_IN_BAG) {
       const price = Money.of(c.price, "ILS", c, "ILS");
@@ -70,7 +70,7 @@ const Cart = (() => {
     const it = find(id);
     if (!it) return;
     let note = "";
-    if (it.kind === "preset" && id !== BUNDLE.id && hasBundle()) {
+    if (PRESETS.some(p => p.id === id) && hasBundle()) {
       note = T("{name} is already part of {set} in your bag.", { name: it.name, set: BUNDLE.name });
     } else if (!has(id)) {
       if (id === BUNDLE.id) {

@@ -39,6 +39,10 @@ list.querySelectorAll(".compare").forEach((box, i) => {
   img.onerror = () => box.classList.add("is-missing");
   img.src = `photos/${p.photo}`;
 
+  makeSlider(box);
+});
+
+function makeSlider(box) {
   // Pointer (mouse, pen, touch) and keyboard all move the same divider.
   const range = box.querySelector("input");
   const set = v => { box.style.setProperty("--pos", v + "%"); range.value = v; };
@@ -60,4 +64,49 @@ list.querySelectorAll(".compare").forEach((box, i) => {
   box.addEventListener("pointerup", stop);
   box.addEventListener("pointercancel", stop);
   box.addEventListener("lostpointercapture", stop);
-});
+}
+
+// ---------- Film Looks: one slider, pick a look and a scene ----------
+(() => {
+  const $ = id => document.getElementById(id);
+  const box = $("looksCompare"), before = box.querySelector(".compare__before"), after = box.querySelector(".compare__after");
+  const GROUPS = [["color", "Color"], ["night", "Night"], ["bw", "Black & white"]];
+  const state = { slug: "august", scene: "street" };
+  const src = name => `photos/presets/looks/${state.scene}-${name}.jpg`;
+
+  $("looksMood").textContent = PACK.mood;
+  $("looksDesc").textContent = PACK.desc;
+  $("looksPrice").textContent = Money.format(Money.of(PACK.price, "USD", PACK));
+  $("looksPicker").innerHTML = GROUPS.map(([g, title]) => `
+    <div class="looks__group" role="group" aria-label="${T(title)}">
+      <p class="looks__title">${T(title)}</p>
+      <div class="looks__chips">${LOOKS.filter(l => l.group === g).map(l => `<button type="button" data-look="${l.slug}">${l.name}</button>`).join("")}</div>
+    </div>`).join("");
+
+  if (LANG === "he") document.querySelectorAll(".looks__side, .looks__caption, .looks__scenes, #looksPicker, .looks .preset__buy").forEach(x => (x.dir = "rtl"));
+
+  function show() {
+    const look = LOOKS.find(l => l.slug === state.slug), a = src("before"), b = src(look.slug);
+    document.querySelectorAll("[data-look]").forEach(x => x.setAttribute("aria-pressed", x.dataset.look === state.slug));
+    document.querySelectorAll("[data-scene]").forEach(x => x.setAttribute("aria-pressed", x.dataset.scene === state.scene));
+    $("lookName").textContent = look.name;
+    $("lookText").textContent = pickLang(look.look, look.look_he);
+    $("lookBest").textContent = `${T("Best for:")} ${pickLang(look.best, look.best_he)}`;
+    // Swap the pictures only once both are loaded, and only if this is still the look on screen.
+    Promise.all([a, b].map(u => new Promise((ok, no) => { const i = new Image(); i.onload = ok; i.onerror = no; i.src = u; }))).then(() => {
+      if (b !== src(state.slug)) return;
+      before.style.backgroundImage = `url("${a}")`;
+      after.style.backgroundImage = `url("${b}")`;
+      $("lookTag").textContent = look.name;
+      box.classList.remove("is-missing");
+    }).catch(() => { if (b === src(state.slug)) box.classList.add("is-missing"); });
+  }
+  $("film-looks").addEventListener("click", e => {
+    const b = e.target.closest("[data-look], [data-scene]");
+    if (!b) return;
+    if (b.dataset.look) state.slug = b.dataset.look; else state.scene = b.dataset.scene;
+    show();
+  });
+  makeSlider(box);
+  show();
+})();

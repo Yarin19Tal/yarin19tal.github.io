@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="rtl.css?v=20261207c">
   <!-- Site content (shop settings) from admin.html; a new copy is fetched every minute -->
   <script>document.write('<script src="data/site.js?t=' + Math.floor(Date.now() / 6e4) + '"><\/script>');</script>
-  <script src="i18n.js?v=20261216a"></script>
+  <script src="i18n.js?v=20261224a"></script>
   <style>
     .terms { max-width: 760px; margin: 0 auto; padding: 120px clamp(18px, 5vw, 40px) 80px; line-height: 1.65; }
     .terms h1 { font-size: clamp(40px, 7vw, 72px); line-height: 1; margin: 0 0 10px; text-transform: uppercase; letter-spacing: .02em; }
@@ -53,7 +53,7 @@
 
       <h2 id="he-presets">2. פריסטים (מוצר דיגיטלי)</h2>
       <ul>
-        <li>הפריסטים הם קבצי עקומות (copreset) לתוכנת Capture One בלבד, ומיועדים לקבצי RAW. התוכנה עצמה אינה כלולה.</li>
+        <li>הפריסטים הם קבצי עקומות (copreset) וקבצי סטיילים (costyle) לתוכנת Capture One בלבד, ומיועדים לקבצי RAW. התוכנה עצמה אינה כלולה.</li>
         <li>התשלום מתבצע דרך PayPal. המחירים מוצגים בדולרים, ובעברית גם בשקלים. החיוב נעשה במטבע שמוצג בעמוד התשלום.</li>
         <li>אחרי התשלום הקבצים נשלחים אוטומטית לכתובת המייל של חשבון ה-PayPal, בדרך כלל תוך דקות. אם הקבצים לא הגיעו תוך 24 שעות (כדאי לבדוק גם בספאם), יש לפנות אלינו ונשלח אותם שוב.</li>
         <li>הדוגמאות באתר נועדו להמחשה. התוצאה בתמונות שלכם תלויה במצלמה, בתאורה ובעריכה, וייתכן שתצטרכו לכוונן חשיפה ואיזון לבן.</li>
@@ -135,7 +135,7 @@
 
       <h2 id="en-presets">2. Presets (digital product)</h2>
       <ul>
-        <li>The presets are curve files (.copreset) for Capture One only, made for RAW files. The software itself is not included.</li>
+        <li>The presets are curve files (.copreset) and style files (.costyle) for Capture One only, made for RAW files. The software itself is not included.</li>
         <li>Payment is made through PayPal. Prices are shown in US dollars (and in shekels on the Hebrew site); you are charged in the currency shown on the payment page.</li>
         <li>After payment the files are emailed automatically to your PayPal email address, usually within minutes. If they haven't arrived within 24 hours (check spam too), contact us and we'll send them again.</li>
         <li>The examples on the site are for illustration. Results on your photos depend on your camera, light and editing, and you may need to adjust exposure and white balance.</li>
@@ -209,9 +209,9 @@
     <a href="contact.html">Contact</a>
   </footer>
 
-  <script src="presets-data.js?v=20261207c"></script>
+  <script src="presets-data.js?v=20261224a"></script>
   <script src="cameras-data.js?v=20261214a"></script>
-  <script src="cart.js?v=20261214a"></script>
+  <script src="cart.js?v=20261224a"></script>
   <script>
     // Show the version in the site's language, and fill in the current shop numbers.
     document.querySelectorAll(".lang-block").forEach(b => (b.hidden = b.dataset.lang !== LANG));

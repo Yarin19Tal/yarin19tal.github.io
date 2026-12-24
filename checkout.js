@@ -45,13 +45,16 @@ function render() {
     </li>`).join("");
 
   // Two or more single styles → offer the full set
-  const singles = files.filter(i => i.id !== BUNDLE.id);
+  const singles = files.filter(i => PRESETS.some(p => p.id === i.id));
   const up = document.getElementById("upsell");
   up.hidden = singles.length < 2;
   up.innerHTML = `<span>${T("Get all {n} curves for {price} instead", { n: PRESETS.length, price: money(BUNDLE.price) })}</span><span>${T("Switch →")}</span>`;
 
   const inc = [];
-  if (files.length) inc.push(T("Capture One curve files (.copreset)"), T("Emailed to your PayPal address right after payment"), T("Free updates to the curves you buy"), T("Install guide"));
+  const pack = files.some(i => i.id === PACK.id), curves = files.some(i => i.id !== PACK.id);
+  if (curves) inc.push(T("Capture One curve files (.copreset)"), T("Free updates to the curves you buy"));
+  if (pack) inc.push(T("{n} Capture One styles (.costyle)", { n: LOOKS.length }), T("PDF guide: when to use each look"));
+  if (files.length) inc.push(T("Emailed to your PayPal address right after payment"), T("Install guide"));
   if (cams.length) {
     const bodies = cams.filter(i => i.cam.type !== "lens"), lenses = cams.length - bodies.length;
     if (bodies.length) inc.push(T("Camera + battery + charger"));
@@ -97,7 +100,7 @@ function order() {
   return { items, cams, files, kind: cams && files ? "mixed" : cams ? "cameras" : "presets" };
 }
 const lineName = it => it.kind === "camera" ? `DIGICAM — ${it.name} (reservation, ${money(it.price - it.due)} at pickup)`
-  : `${it.name} — Capture One curve${it.id === BUNDLE.id ? "s" : ""}`;
+  : `${it.name} — Capture One ${it.id === PACK.id ? "styles" : it.id === BUNDLE.id ? "curves" : "curve"}`;
 
 function shake() {
   const label = terms.closest("label");

@@ -60,23 +60,37 @@ const HE = {
   // ---------- Presets: the full set & install ----------
   "All eight curves in one download, plus every update I make to them.":
     "כל שמונה העקומות בהורדה אחת, כולל כל עדכון עתידי שלהן.",
-  "<h3>Download</h3><p>After payment the .copreset files arrive in your email.</p>":
-    "<h3>הורדה</h3><p>אחרי התשלום קבצי ה-copreset מגיעים למייל שלכם.</p>",
-  "<h3>Import</h3><p>In Capture One open <em>Adjustments → Styles → Import</em> and choose the files.</p>":
-    '<h3>ייבוא</h3><p>ב-Capture One פותחים את <em dir="ltr">Adjustments → Styles → Import</em> ובוחרים את הקבצים.</p>',
-  "<h3>Apply</h3><p>Pick a curve from the Curve tool's presets, then fine-tune exposure and white balance for your photo.</p>":
-    "<h3>החלה</h3><p>בוחרים עקומה מהפריסטים של כלי ה-Curve, ומכווננים חשיפה ואיזון לבן לפי התמונה.</p>",
+  "<h3>Download</h3><p>After payment the files arrive in your email. Unzip them if they come in a zip.</p>":
+    "<h3>הורדה</h3><p>אחרי התשלום הקבצים מגיעים למייל שלכם. אם הגיע קובץ zip, מחלצים אותו קודם.</p>",
+  "<h3>Import</h3><p>In Capture One open <em>Adjustments → Styles → Import</em> and choose the files.</p><p>For Film Looks, open the menu of the <em>Styles and Presets</em> tool and choose <em>Import Styles and Style Brushes</em>.</p>":
+    '<h3>ייבוא</h3><p>ב-Capture One פותחים את <em dir="ltr">Adjustments → Styles → Import</em> ובוחרים את הקבצים.</p><p>את Film Looks מייבאים מהתפריט של הכלי <em dir="ltr">Styles and Presets</em>, באפשרות <em dir="ltr">Import Styles and Style Brushes</em>.</p>',
+  "<h3>Apply</h3><p>Pick a curve from the Curve tool's presets, or a look from Styles and Presets, then fine-tune exposure and white balance for your photo.</p>":
+    "<h3>החלה</h3><p>בוחרים עקומה מהפריסטים של כלי ה-Curve, או לוק מתוך Styles and Presets, ומכווננים חשיפה ואיזון לבן לפי התמונה.</p>",
+
+  // ---------- Presets: Film Looks ----------
+  "Best for:": "מתאים ל:",
+  "Color": "צבע",
+  "Night": "לילה",
+  "Black & white": "שחור-לבן",
+  "Street": "רחוב",
+  "Beach": "חוף",
+  "Add all 25 to bag": "הוספת כל ה-25 לסל",
+  "{n} Capture One styles + guide": "{n} סטיילים ל-Capture One + מדריך",
+  "{n} Capture One styles (.costyle)": "{n} סטיילים ל-Capture One (בפורמט costyle)",
+  "PDF guide: when to use each look": "מדריך PDF: מתי להשתמש בכל לוק",
+  "What's the difference between Film Curves and Film Looks?": "מה ההבדל בין Film Curves ל-Film Looks?",
+  "A curve changes only tone and tint, and keeps your own color and grain. A look is a complete edit with its own curve, color and grain, so it replaces the settings you had. White balance and exposure stay yours in both.": "עקומה משנה רק טונים וגוון, ומשאירה את הצבע והגרעין שלכם. לוק הוא עריכה שלמה עם עקומה, צבע וגרעין משלו, ולכן הוא מחליף את ההגדרות הקודמות. איזון הלבן והחשיפה נשארים שלכם בשני המקרים.",
 
   // ---------- Presets: FAQ ----------
   "Which software do they work with?": "עם איזו תוכנה הם עובדים?",
-  "Capture One only, as .copreset curve files. Lightroom versions are coming in the future.":
-    "רק Capture One, כקבצי עקומה מסוג copreset. בעתיד יגיעו גם גרסאות ל-Lightroom.",
+  "Capture One only. The curves are .copreset files and the looks are .costyle files. Lightroom versions are coming in the future.":
+    "רק Capture One. העקומות הן קבצי copreset והלוקים הם קבצי costyle. בעתיד יגיעו גם גרסאות ל-Lightroom.",
   "Will my photos look exactly like these?": "התמונות שלי ייראו בדיוק ככה?",
   "Close, but light and camera change everything. Expect to nudge exposure and white balance after applying. That's normal with any film look.":
     "קרוב, אבל האור והמצלמה משנים הכל. סביר שתצטרכו לכוונן קצת חשיפה ואיזון לבן אחרי ההחלה. זה רגיל בכל לוק של פילם.",
   "RAW or JPEG?": "RAW או JPEG?",
-  "RAW files only. The curves are built for RAW and won't give the right look on JPEGs.":
-    "רק קבצי RAW. העקומות בנויות ל-RAW ולא ייתנו את המראה הנכון על JPEG.",
+  "RAW files only. The curves and looks are built for RAW and won't give the right look on JPEGs.":
+    "רק קבצי RAW. העקומות והלוקים בנויים ל-RAW ולא ייתנו את המראה הנכון על JPEG.",
   "How do I get them after paying?": "איך מקבלים אותם אחרי התשלום?",
   "Pay with PayPal or a credit card in PayPal's secure window. The files are emailed to you right after payment.":
     "משלמים ב-PayPal או בכרטיס אשראי בחלון המאובטח של PayPal. הקבצים נשלחים למייל שלכם מיד אחרי התשלום.",
@@ -225,11 +239,11 @@ const HE = {
   "Where I edit, and where my Film Curves were made.": "כאן אני עורך, וכאן נוצרו ה-Film Curves שלי.",
   "See the photos →": "לתמונות ←",
   "See the Film Curves →": "ל-Film Curves ←",
-  "Your payment went through. Your Capture One curves are on their way to your inbox.":
-    "התשלום עבר בהצלחה. העקומות ל-Capture One בדרך למייל שלכם.",
-  "Your payment went through. Your Capture One curves are ready:": "התשלום עבר בהצלחה. העקומות ל-Capture One מוכנות:",
+  "Your payment went through. Your Capture One files are on their way to your inbox.":
+    "התשלום עבר בהצלחה. הקבצים ל-Capture One בדרך למייל שלכם.",
+  "Your payment went through. Your Capture One files are ready:": "התשלום עבר בהצלחה. הקבצים ל-Capture One מוכנות:",
   "Download": "להורדת",
-  "your curves": "העקומות",
+  "your files": "הקבצים",
   "Save the file now. Your receipt is in your email.": "שמרו את הקובץ עכשיו. הקבלה נשלחה למייל שלכם.",
   'Problem with the download? Email <a href="mailto:yarintal.digicam@gmail.com">yarintal.digicam@gmail.com</a> and I\'ll send it straight away.':
     'בעיה בהורדה? כתבו לי ל-<a href="mailto:yarintal.digicam@gmail.com">yarintal.digicam@gmail.com</a> ואשלח לכם מיד.',

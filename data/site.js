@@ -848,6 +848,13 @@ window.SITE = {
    "desc": "All eight Film Curves in one download, plus every update I make to them.",
    "mood_he": "",
    "desc_he": ""
+  },
+  "pack": {
+   "price": 45,
+   "mood": "25 Capture One styles",
+   "mood_he": "25 סטיילים ל-Capture One",
+   "desc": "A complete film look in one click: tone, color and grain together. 17 color looks, 4 for the night and 4 in black and white, with a PDF guide that tells you when to use each one.",
+   "desc_he": "לוק פילם שלם בלחיצה אחת: טונים, צבע וגרעין ביחד. 17 לוקים בצבע, 4 ללילה ו-4 בשחור-לבן, עם מדריך PDF שמסביר מתי להשתמש בכל אחד."
   }
  },
  "categories": [

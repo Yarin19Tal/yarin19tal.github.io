@@ -356,6 +356,7 @@ async function start() {
     site.texts = site.texts || {};
     site.shop = site.shop || {};
     portfolioDefaults();
+    site.presets.pack = site.presets.pack || { price: 45, mood: "", mood_he: "", desc: "", desc_he: "" };
     loadReservations(false).then(() => site && renderCameras());
     original = JSON.stringify(site);
     files = {}; removed = new Set();
@@ -987,6 +988,7 @@ function renderPresets() {
     <div class="card"><div class="fields">
       <label class="field">עקומה אחת ($)<input type="number" min="1" step="1" dir="ltr" id="price" value="${P.price}"></label>
       <label class="field">הסט המלא ($)<input type="number" min="1" step="1" dir="ltr" id="bundlePrice" value="${P.bundlePrice}"></label>
+      <label class="field">חבילת Film Looks ($)<input type="number" min="1" step="1" dir="ltr" id="packPrice" value="${P.pack.price}"></label>
     </div></div>
     <h2>הסט המלא</h2>
     <div class="card"><div class="fields">
@@ -994,6 +996,13 @@ function renderPresets() {
       <label class="field">כותרת קטנה (עברית)<input data-b="mood_he" value="${esc(P.bundle.mood_he)}"></label>
       <label class="field field--wide">תיאור (אנגלית)<textarea dir="ltr" data-b="desc">${esc(P.bundle.desc)}</textarea></label>
       <label class="field field--wide">תיאור (עברית)<textarea data-b="desc_he">${esc(P.bundle.desc_he)}</textarea></label>
+    </div></div>
+    <h2>חבילת Film Looks (25 לוקים)</h2>
+    <div class="card"><div class="fields">
+      <label class="field">כותרת קטנה (אנגלית)<input dir="ltr" data-p="mood" value="${esc(P.pack.mood)}"></label>
+      <label class="field">כותרת קטנה (עברית)<input data-p="mood_he" value="${esc(P.pack.mood_he)}"></label>
+      <label class="field field--wide">תיאור (אנגלית)<textarea dir="ltr" data-p="desc">${esc(P.pack.desc)}</textarea></label>
+      <label class="field field--wide">תיאור (עברית)<textarea data-p="desc_he">${esc(P.pack.desc_he)}</textarea></label>
     </div></div>
     <h2>העקומות</h2>
     <p class="hint">"לפני" = התמונה בלי עריכה. "אחרי" = אותה תמונה עם העקומה. כדאי לייצא את שתיהן מ-Capture One באותו חיתוך.</p>
@@ -1016,6 +1025,8 @@ function renderPresets() {
 $("#panel-presets").addEventListener("input", e => {
   const t = e.target, P = site.presets;
   if (t.id === "price" || t.id === "bundlePrice") { P[t.id] = Number(t.value) || P[t.id]; return; }
+  if (t.id === "packPrice") { P.pack.price = Number(t.value) || P.pack.price; return; }
+  if (t.dataset.p) { P.pack[t.dataset.p] = t.value; return; }
   if (t.dataset.b) { P.bundle[t.dataset.b] = t.value; return; }
   const card = t.closest("[data-c]");
   if (card && t.dataset.k) P.curves[+card.dataset.c][t.dataset.k] = t.value;
