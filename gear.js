@@ -31,7 +31,7 @@ const GEAR = [
     specs: "",
     note: "Where I edit, and where my Film Curves were made.",
     photo: "presets/film-curve-2.jpg",
-    link: { text: "See the Film Curves →", href: "presets.html" },
+    link: { text: "See the Film Curves →", href: "presets.html#film-curves" },
   },
 ];
 

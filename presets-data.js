@@ -32,29 +32,26 @@ const PAYPAL = {
   currency: "USD",          // not used any more: PayPal is charged in the currency the visitor picked ($ or ₪)
 };
 
-// The 8 FILM CURVE presets (Capture One .copreset curve files, from CURVES.zip).
+// The 8 FILM CURVES (Capture One .copreset curve files, from CURVES.zip). Sold together only, as the Film Curves pack.
 // Prices, texts and the photo version live in data/site.js (edited from admin.html): SITE.presets.
 // Before/after photos: photos/presets/film-curve-N-before.jpg (RAW, no edit) and film-curve-N.jpg (with the curve),
 // exported from Capture One. After replacing them, raise the photo version so browsers load the new ones.
 const SITE_PRESETS = (window.SITE && window.SITE.presets) || { price: 5, bundlePrice: 35, photoV: "1", curves: [], bundle: {} };
-const PRICE = SITE_PRESETS.price;            // price of one curve, in dollars
 const PHOTO_V = SITE_PRESETS.photoV || "1";
 const pickLang = (en, he) => (LANG === "he" && he ? he : en);   // Hebrew from the data file when there is one
 
 const PRESETS = SITE_PRESETS.curves.map(c => ({
   id: `film-curve-${c.n}`, name: `Film Curve ${c.roman}`,
-  mood: pickLang(c.mood, c.mood_he), desc: pickLang(c.desc, c.desc_he), price: PRICE,
+  mood: pickLang(c.mood, c.mood_he), desc: pickLang(c.desc, c.desc_he),
   photo: `presets/film-curve-${c.n}-before.jpg?v=${PHOTO_V}`, afterPhoto: `presets/film-curve-${c.n}.jpg?v=${PHOTO_V}`,
-  look: "", checkoutUrl: "",
 }));
 
 const BUNDLE = {
   id: "full-set",
-  name: "The Full Set",
+  name: "Film Curves",
   mood: pickLang(SITE_PRESETS.bundle.mood || "All eight curves", SITE_PRESETS.bundle.mood_he),
   desc: pickLang(SITE_PRESETS.bundle.desc || "All eight Film Curves in one download, plus every update I make to them.", SITE_PRESETS.bundle.desc_he),
   price: SITE_PRESETS.bundlePrice,
-  was: PRESETS.length * PRICE,
   photo: "fuji-29.jpg",
   checkoutUrl: "",
 };
@@ -99,5 +96,6 @@ const PACK = {
   checkoutUrl: "",
 };
 
-const ALL_PRODUCTS = [...PRESETS, BUNDLE, PACK];
+// What the shop sells: the two packs.
+const ALL_PRODUCTS = [PACK, BUNDLE];
 const findProduct = id => ALL_PRODUCTS.find(p => p.id === id);

@@ -41,19 +41,13 @@ function render() {
         <p class="order__mood">${it.sub}</p>
         <button type="button" class="order__remove" data-id="${it.id}">${T("Remove")}</button>
       </div>
-      <p class="order__price">${it.was ? `<s>${money(it.was)}</s> ` : ""}${money(it.price)}${it.kind === "camera" ? `<small dir="auto">${T("{amount} to reserve", { amount: money(it.due) })}</small>` : ""}</p>
+      <p class="order__price">${money(it.price)}${it.kind === "camera" ? `<small dir="auto">${T("{amount} to reserve", { amount: money(it.due) })}</small>` : ""}</p>
     </li>`).join("");
-
-  // Two or more single styles → offer the full set
-  const singles = files.filter(i => PRESETS.some(p => p.id === i.id));
-  const up = document.getElementById("upsell");
-  up.hidden = singles.length < 2;
-  up.innerHTML = `<span>${T("Get all {n} curves for {price} instead", { n: PRESETS.length, price: money(BUNDLE.price) })}</span><span>${T("Switch →")}</span>`;
 
   const inc = [];
   const pack = files.some(i => i.id === PACK.id), curves = files.some(i => i.id !== PACK.id);
   if (curves) inc.push(T("Capture One curve files (.copreset)"), T("Free updates to the curves you buy"));
-  if (pack) inc.push(T("{n} Capture One styles (.costyle)", { n: LOOKS.length }), T("PDF guide: when to use each look"));
+  if (pack) inc.push(T("{n} Capture One presets (.costyle)", { n: LOOKS.length }), T("PDF guide: when to use each preset"));
   if (files.length) inc.push(T("Emailed to your PayPal address right after payment"), T("Install guide"));
   if (cams.length) {
     const bodies = cams.filter(i => i.cam.type !== "lens"), lenses = cams.length - bodies.length;
@@ -80,13 +74,13 @@ function render() {
     files.length ? T("Your preset files are emailed to your PayPal address right after payment.") : "",
   ].filter(Boolean).join(" ");
   document.title = T("Checkout ({n}) — Yarin Tal", { n: items.length });
+  if (window.markHebrew) markHebrew();
 }
 
 document.getElementById("orderList").addEventListener("click", e => {
   const r = e.target.closest(".order__remove");
   if (r) Cart.remove(r.dataset.id);
 });
-document.getElementById("upsell").addEventListener("click", () => Cart.swapToBundle());
 Cart.onChange(render);
 // PayPal is loaded in one currency. If the bag switches between $ and ₪ (a camera added or removed), reload.
 const startCurrency = Cart.code();
@@ -100,7 +94,7 @@ function order() {
   return { items, cams, files, kind: cams && files ? "mixed" : cams ? "cameras" : "presets" };
 }
 const lineName = it => it.kind === "camera" ? `DIGICAM — ${it.name} (reservation, ${money(it.price - it.due)} at pickup)`
-  : `${it.name} — Capture One ${it.id === PACK.id ? "styles" : it.id === BUNDLE.id ? "curves" : "curve"}`;
+  : `${it.name} — Capture One ${it.id === PACK.id ? "presets" : "curves"}`;
 
 function shake() {
   const label = terms.closest("label");

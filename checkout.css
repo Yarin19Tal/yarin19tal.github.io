@@ -26,13 +26,6 @@
 .order__price s { color: var(--mute); margin-right: 6px; }
 .order__desc { margin: 16px 0 0; max-width: 52ch; color: #3b3935; }
 
-.upsell {
-  display: flex; justify-content: space-between; gap: 16px;
-  margin-top: 24px; padding: 14px 16px;
-  border: 1px dashed var(--ink);
-  font-family: var(--mono); font-size: 13px; text-decoration: none;
-}
-.upsell:hover { background: var(--ink); color: var(--paper); }
 
 .included { list-style: none; margin: 0; padding: 0; }
 .included li { padding: 8px 0 8px 26px; position: relative; }
@@ -98,7 +91,6 @@
   margin-top: 6px; padding: 0; background: none; border: 0; cursor: pointer; color: var(--ink);
   font-family: var(--mono); font-size: 12px; text-decoration: underline; text-underline-offset: 3px;
 }
-button.upsell { width: 100%; background: transparent; color: var(--ink); cursor: pointer; text-align: left; }
-
+button
 /* Camera: reservation amount under the full price */
 .order__price small { display: block; font-size: 11px; color: var(--mute); font-family: var(--mono); white-space: nowrap; }

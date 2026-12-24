@@ -32,12 +32,12 @@ const Cart = (() => {
   const code = () => (ids.some(isCamera) ? "ILS" : Money.code);
   const money = n => Money.format(n, code());
 
-  // Look up a product by id: presets, the bundle, or a camera.
+  // Look up a product by id: one of the two packs, or a camera.
   function find(id) {
     const cur = code();
     const p = typeof findProduct === "function" ? findProduct(id) : null;
-    if (p) return { id: p.id, kind: "preset", name: T(p.name), price: Money.of(p.price, "USD", p, cur), was: Money.of(p.was, "USD", null, cur),
-      sub: p.id === PACK.id ? T("{n} Capture One styles + guide", { n: LOOKS.length }) : p.id === BUNDLE.id ? T("All {n} Film Curves", { n: PRESETS.length }) : T("Capture One curve"), photo: p.afterPhoto || p.photo };
+    if (p) return { id: p.id, kind: "preset", name: T(p.name), price: Money.of(p.price, "USD", p, cur),
+      sub: p.id === PACK.id ? T("{n} presets for Capture One + guide", { n: LOOKS.length }) : T("{n} curves for Capture One", { n: PRESETS.length }), photo: p.afterPhoto || p.photo };
     const c = typeof cameras !== "undefined" ? cameras.find(c => c.id === id) : null;
     if (c && !c.sold && c.price && typeof CAMERAS_IN_BAG !== "undefined" && CAMERAS_IN_BAG) {
       const price = Money.of(c.price, "ILS", c, "ILS");
@@ -63,35 +63,15 @@ const Cart = (() => {
   // Paid online now: presets in full, cameras only the reservation. The rest is paid at pickup.
   const dueNow = () => items().reduce((t, i) => t + (i.kind === "camera" ? i.due : i.price), 0);
   const atPickup = () => total() - dueNow();
-  const hasBundle = () => has(BUNDLE.id);
 
-  // Adds an item. Returns a short message about what happened.
+  // Adds an item and opens the bag.
   function add(id) {
-    const it = find(id);
-    if (!it) return;
-    let note = "";
-    if (PRESETS.some(p => p.id === id) && hasBundle()) {
-      note = T("{name} is already part of {set} in your bag.", { name: it.name, set: BUNDLE.name });
-    } else if (!has(id)) {
-      if (id === BUNDLE.id) {
-        const before = ids.length;
-        ids = ids.filter(x => !PRESETS.some(p => p.id === x));      // the set already includes them
-        if (ids.length < before) note = T("Your single curves were swapped for {set}, which includes them.", { set: BUNDLE.name });
-      }
-      ids.push(id);
-      save();
-      bump();
-    }
-    open(note);
+    if (!find(id)) return;
+    if (!has(id)) { ids.push(id); save(); bump(); }
+    open();
   }
   function remove(id) { ids = ids.filter(x => x !== id); save(); }
   function clear() { ids = []; save(); }
-  function swapToBundle() {
-    ids = ids.filter(x => !PRESETS.some(p => p.id === x));
-    if (!has(BUNDLE.id)) ids.push(BUNDLE.id);
-    save();
-  }
-
   // Small picture for an item (preset photo or camera drawing).
   function thumb(it) {
     if (it.kind === "preset") return `<div class="bagthumb" style="background-image:url('photos/thumbs/${it.photo}')"></div>`;
@@ -218,7 +198,7 @@ const Cart = (() => {
 
   render();
 
-  return { add, remove, clear, has, items, total, dueNow, atPickup, find, money, code, swapToBundle, open, close,
+  return { add, remove, clear, has, items, total, dueNow, atPickup, find, money, code, open, close,
     onChange: f => listeners.push(f) };
 })();
 

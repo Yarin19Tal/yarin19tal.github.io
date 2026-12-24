@@ -58,39 +58,45 @@ const HE = {
     "לחיצה אחת בכלי ה-Curve, וקל להחליש או לכוונן.",
 
   // ---------- Presets: the full set & install ----------
-  "All eight curves in one download, plus every update I make to them.":
-    "כל שמונה העקומות בהורדה אחת, כולל כל עדכון עתידי שלהן.",
   "<h3>Download</h3><p>After payment the files arrive in your email. Unzip them if they come in a zip.</p>":
     "<h3>הורדה</h3><p>אחרי התשלום הקבצים מגיעים למייל שלכם. אם הגיע קובץ zip, מחלצים אותו קודם.</p>",
-  "<h3>Import</h3><p>In Capture One open <em>Adjustments → Styles → Import</em> and choose the files.</p><p>For Film Looks, open the menu of the <em>Styles and Presets</em> tool and choose <em>Import Styles and Style Brushes</em>.</p>":
-    '<h3>ייבוא</h3><p>ב-Capture One פותחים את <em dir="ltr">Adjustments → Styles → Import</em> ובוחרים את הקבצים.</p><p>את Film Looks מייבאים מהתפריט של הכלי <em dir="ltr">Styles and Presets</em>, באפשרות <em dir="ltr">Import Styles and Style Brushes</em>.</p>',
-  "<h3>Apply</h3><p>Pick a curve from the Curve tool's presets, or a look from Styles and Presets, then fine-tune exposure and white balance for your photo.</p>":
-    "<h3>החלה</h3><p>בוחרים עקומה מהפריסטים של כלי ה-Curve, או לוק מתוך Styles and Presets, ומכווננים חשיפה ואיזון לבן לפי התמונה.</p>",
+  "<h3>Import</h3><p>In Capture One open <em>Adjustments → Styles → Import</em> and choose the files.</p><p>For the presets, open the menu of the <em>Styles and Presets</em> tool and choose <em>Import Styles and Style Brushes</em>.</p>":
+    '<h3>ייבוא</h3><p>ב-Capture One פותחים את <em dir="ltr">Adjustments → Styles → Import</em> ובוחרים את הקבצים.</p><p>את הפריסטים מייבאים מהתפריט של הכלי <em dir="ltr">Styles and Presets</em>, באפשרות <em dir="ltr">Import Styles and Style Brushes</em>.</p>',
+  "<h3>Apply</h3><p>Pick a curve from the Curve tool's presets, or a preset from Styles and Presets, then fine-tune exposure and white balance for your photo.</p>":
+    "<h3>החלה</h3><p>בוחרים עקומה מהפריסטים של כלי ה-Curve, או פריסט מתוך Styles and Presets, ומכווננים חשיפה ואיזון לבן לפי התמונה.</p>",
 
-  // ---------- Presets: Film Looks ----------
+  // ---------- Presets: the two packs ----------
+  "Presets give you the finished look.": "פריסטים נותנים את העיצוב הסופי.",
+  "One click and the photo is designed: tone, color and grain.": "לחיצה אחת והתמונה מעוצבת: טונים, צבע וגרעין.",
+  "Curves give you the base.": "קרבס נותנים את הבסיס לעיצוב.",
+  "They set the light and shadows, and you design the rest.": "הם מסדרים את האור והצללים, ואת השאר אתם מעצבים.",
+  "See the presets ↓": "לפריסטים ↓",
+  "See the curves ↓": "לקרבס ↓",
+  "Add the presets to bag": "הוספת הפריסטים לסל",
+  "Add the curves to bag": "הוספת הקרבס לסל",
+  "{n} presets for Capture One + guide": "{n} פריסטים ל-Capture One + מדריך",
+  "{n} curves for Capture One": "{n} קרבס ל-Capture One",
+  "{n} Capture One presets (.costyle)": "{n} פריסטים ל-Capture One (בפורמט costyle)",
+  "PDF guide: when to use each preset": "מדריך PDF: מתי להשתמש בכל פריסט",
+  "Presets or curves, which one is for me?": "פריסטים או קרבס, מה מתאים לי?",
+  "Want a finished photo in one click? Take the presets. Like to edit yourself and only need a good starting point? Take the curves: they change tone and tint and leave your color and grain alone. A preset comes with its own curve, color and grain, so it replaces the settings you had. White balance and exposure stay yours in both.": "רוצים תמונה מוכנה בלחיצה אחת? קחו את הפריסטים. אוהבים לערוך בעצמכם וצריכים רק נקודת התחלה טובה? קחו את הקרבס: הם משנים טונים וגוון, ולא נוגעים בצבע ובגרעין שלכם. פריסט מגיע עם עקומה, צבע וגרעין משלו, ולכן הוא מחליף את ההגדרות הקודמות. איזון הלבן והחשיפה נשארים שלכם בשניהם.",
   "Best for:": "מתאים ל:",
   "Color": "צבע",
   "Night": "לילה",
   "Black & white": "שחור-לבן",
   "Street": "רחוב",
   "Beach": "חוף",
-  "Add all 25 to bag": "הוספת כל ה-25 לסל",
-  "{n} Capture One styles + guide": "{n} סטיילים ל-Capture One + מדריך",
-  "{n} Capture One styles (.costyle)": "{n} סטיילים ל-Capture One (בפורמט costyle)",
-  "PDF guide: when to use each look": "מדריך PDF: מתי להשתמש בכל לוק",
-  "What's the difference between Film Curves and Film Looks?": "מה ההבדל בין Film Curves ל-Film Looks?",
-  "A curve changes only tone and tint, and keeps your own color and grain. A look is a complete edit with its own curve, color and grain, so it replaces the settings you had. White balance and exposure stay yours in both.": "עקומה משנה רק טונים וגוון, ומשאירה את הצבע והגרעין שלכם. לוק הוא עריכה שלמה עם עקומה, צבע וגרעין משלו, ולכן הוא מחליף את ההגדרות הקודמות. איזון הלבן והחשיפה נשארים שלכם בשני המקרים.",
 
   // ---------- Presets: FAQ ----------
   "Which software do they work with?": "עם איזו תוכנה הם עובדים?",
-  "Capture One only. The curves are .copreset files and the looks are .costyle files. Lightroom versions are coming in the future.":
-    "רק Capture One. העקומות הן קבצי copreset והלוקים הם קבצי costyle. בעתיד יגיעו גם גרסאות ל-Lightroom.",
+  "Capture One only. The curves are .copreset files and the presets are .costyle files. Lightroom versions are coming in the future.":
+    "רק Capture One. הקרבס הם קבצי copreset והפריסטים הם קבצי costyle. בעתיד יגיעו גם גרסאות ל-Lightroom.",
   "Will my photos look exactly like these?": "התמונות שלי ייראו בדיוק ככה?",
   "Close, but light and camera change everything. Expect to nudge exposure and white balance after applying. That's normal with any film look.":
     "קרוב, אבל האור והמצלמה משנים הכל. סביר שתצטרכו לכוונן קצת חשיפה ואיזון לבן אחרי ההחלה. זה רגיל בכל לוק של פילם.",
   "RAW or JPEG?": "RAW או JPEG?",
-  "RAW files only. The curves and looks are built for RAW and won't give the right look on JPEGs.":
-    "רק קבצי RAW. העקומות והלוקים בנויים ל-RAW ולא ייתנו את המראה הנכון על JPEG.",
+  "RAW files only. The curves and presets are built for RAW and won't give the right look on JPEGs.":
+    "רק קבצי RAW. הקרבס והפריסטים בנויים ל-RAW ולא ייתנו את המראה הנכון על JPEG.",
   "How do I get them after paying?": "איך מקבלים אותם אחרי התשלום?",
   "Pay with PayPal or a credit card in PayPal's secure window. The files are emailed to you right after payment.":
     "משלמים ב-PayPal או בכרטיס אשראי בחלון המאובטח של PayPal. הקבצים נשלחים למייל שלכם מיד אחרי התשלום.",
@@ -182,8 +188,6 @@ const HE = {
   "PayPal · Credit / debit card": "PayPal · כרטיס אשראי",
   "Your bag is empty": "הסל ריק",
   "Questions? yarintal.digicam@gmail.com": "שאלות? yarintal.digicam@gmail.com",
-  "Get all {n} curves for {price} instead": "קבלו את כל {n} העקומות ב-{price} במקום",
-  "Switch →": "להחליף ←",
   "Capture One curve files (.copreset)": "קבצי עקומות ל-Capture One (בפורמט copreset)",
   "Free updates to the curves you buy": "עדכונים בחינם לעקומות שקניתם",
   "Install guide": "מדריך התקנה",
@@ -195,8 +199,6 @@ const HE = {
   "PayPal couldn't load. Refresh the page, or email me to order.": "PayPal לא נטען. רעננו את העמוד, או שלחו לי מייל כדי להזמין.",
   "Payment cancelled. You haven't been charged.": "התשלום בוטל. לא חויבתם.",
   "Something went wrong with PayPal. You haven't been charged. Try again, or email {email}.": "משהו השתבש ב-PayPal. לא חויבתם. נסו שוב, או שלחו מייל ל-{email}.",
-  "Capture One curve": "עקומה ל-Capture One",
-  "All {n} Film Curves": "כל {n} ה-Film Curves",
   "Presets are emailed to you; camera pickup is coordinated with you by email.": "הפריסטים נשלחים אליכם במייל; את איסוף המצלמה נתאם איתכם במייל.",
   "Each camera is one of a kind. We coordinate pickup with you by email.": "כל מצלמה היא יחידה אחת בלבד. את האיסוף נתאם איתכם במייל.",
   "Emailed to your PayPal address right after payment": "נשלח לכתובת ה-PayPal שלכם מיד אחרי התשלום",
@@ -222,8 +224,6 @@ const HE = {
   "Coordinated by email": "בתיאום במייל",
   "Your files are on their way to your PayPal email address. They usually arrive within a few minutes (check spam too).": "הקבצים בדרך למייל ה-PayPal שלכם. בדרך כלל הם מגיעים תוך כמה דקות (כדאי לבדוק גם בספאם).",
   "Capture One files, sent to your email after payment.": "קבצים ל-Capture One, נשלחים למייל שלכם אחרי התשלום.",
-  "{name} is already part of {set} in your bag.": "{name} כבר כלול ב-{set} שבסל שלך.",
-  "Your single curves were swapped for {set}, which includes them.": "העקומות הבודדות הוחלפו ב-{set}, שכולל את כולן.",
   "Terms": "תקנון",
   "Full terms": "לתקנון המלא",
   // ---------- Thank-you page (after payment) ----------
@@ -394,6 +394,8 @@ function T(text, vars) {
       if (cs.maxWidth !== "none" && cs.display === "block") block.classList.add("he-push");   // narrow box → right edge
     }
   }
+
+  if (LANG === "he") window.markHebrew = markHebrew;      // for pages that redraw a list later (checkout)
 
   function addToggle() {
     const end = document.querySelector(".topbar__side--end");

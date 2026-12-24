@@ -14,26 +14,6 @@ window.SITE = {
    "he": "בניתי את העקומות האלה על התמונות שלי, כדי להשיג את המראה של צילום בפילם בלי להוציא מאות שקלים על פיתוח.",
    "en": "I built these curves on my own photos, to get the look of shooting film without spending hundreds of shekels on developing."
   },
-  "Opens up the shadows and lower mids while keeping true blacks and whites. Clean and bright, a light touch for everyday street light.": {
-   "he": "מרימה קצת את הצללים והטונים הנמוכים ושומרת על שחור ולבן אמיתיים. נותנת מראה נקי ובהיר.",
-   "en": "Lifts the shadows and lower tones a little while keeping true blacks and whites. A clean, bright look."
-  },
-  "Opens up the shadows and pulls pure white down to a soft cream, with a hint of red in the blacks and warmer highlights. A faded print look that flatters skin.": {
-   "he": "מעלה את הצללים ומשנה את הלבן לגוון קרמי, עם נגיעה של אדום בשחורים ואזורים בהירים חמים יותר. לוק של הדפסה דהויה שמחמיא לגווני עור.",
-   "en": "Lifts the shadows and turns white into a soft cream, with a hint of red in the blacks and warmer highlights. A faded-print look that flatters skin tones."
-  },
-  "A neutral matte fade: blacks lifted just off pure black, deeper shadows against brighter mids, and whites rolled down to soft grey. No color shift.": {
-   "he": "מראה דהוי יותר: שחורים שמורמים מעט, צללים עמוקים יותר, צבעים מודגשים יותר, ולבנים שיורדים לאפור רך.",
-   "en": "A more faded look: slightly lifted blacks, deeper shadows, bolder colors, and whites that roll down to a soft grey."
-  },
-  "The matte fade of III with cool, teal-leaning shadows and slightly warmer highlights.": {
-   "he": "צללים קרירים שנוטים לטורקיז ואזורים בהירים קצת חמים יותר.",
-   "en": "Cool shadows that lean toward teal, with slightly warmer highlights."
-  },
-  "The most faded curve in the set: compressed highlights and a warm, yellow cast, like an old print from a shoebox.": {
-   "he": "הכי קרוב לפילם: אזורים בהירים דחוסים וגוון צהבהב וחם.",
-   "en": "The closest to film: compressed highlights and a warm, yellowish cast."
-  },
   "Digital cameras, pocket digicams & lenses. Every one cleaned, tested and shot before it reaches you.": {
    "he": "מצלמות דיגיטליות קטנות וציוד צילום. כל מצלמה מנוקה ונבדקת לפני שהיא מגיעה אליכם.",
    "en": "Small digital cameras and photo gear. Every camera is cleaned and tested before it reaches you."
@@ -782,48 +762,48 @@ window.SITE = {
     "n": 1,
     "roman": "I",
     "mood": "Bright · lifted shadows",
-    "desc": "Opens up the shadows and lower mids while keeping true blacks and whites. Clean and bright, a light touch for everyday street light.",
-    "mood_he": "",
-    "desc_he": "פותחת את הצללים והטונים הנמוכים ושומרת על שחור ולבן אמיתיים. נקייה ובהירה, נגיעה עדינה לאור רחוב יומיומי."
+    "desc": "Lifts the shadows and lower tones a little while keeping true blacks and whites. A clean, bright look.",
+    "mood_he": "בהיר · צללים מורמים",
+    "desc_he": "מרימה קצת את הצללים והטונים הנמוכים ושומרת על שחור ולבן אמיתיים. נותנת מראה נקי ובהיר."
    },
    {
     "n": 2,
     "roman": "II",
     "mood": "Faded · warm highlights",
-    "desc": "Opens up the shadows and pulls pure white down to a soft cream, with a hint of red in the blacks and warmer highlights. A faded print look that flatters skin.",
-    "mood_he": "",
-    "desc_he": "פותחת את הצללים ומורידה את הלבן הטהור לקרם רך, עם נגיעה של אדום בשחורים ואזורים בהירים חמים יותר. לוק של הדפסה דהויה שמחמיא לעור."
+    "desc": "Lifts the shadows and turns white into a soft cream, with a hint of red in the blacks and warmer highlights. A faded-print look that flatters skin tones.",
+    "mood_he": "דהוי · אזורים בהירים חמים",
+    "desc_he": "מעלה את הצללים ומשנה את הלבן לגוון קרמי, עם נגיעה של אדום בשחורים ואזורים בהירים חמים יותר. לוק של הדפסה דהויה שמחמיא לגווני עור."
    },
    {
     "n": 3,
     "roman": "III",
     "mood": "Matte · neutral",
-    "desc": "A neutral matte fade: blacks lifted just off pure black, deeper shadows against brighter mids, and whites rolled down to soft grey. No color shift.",
-    "mood_he": "",
-    "desc_he": "דהייה מאט ניטרלית: שחורים שמורמים מעט מעל שחור מלא, צללים עמוקים יותר מול טונים אמצעיים בהירים, ולבנים שיורדים לאפור רך. בלי שינוי בצבע."
+    "desc": "A more faded look: slightly lifted blacks, deeper shadows, bolder colors, and whites that roll down to a soft grey.",
+    "mood_he": "מאט · ניטרלי",
+    "desc_he": "מראה דהוי יותר: שחורים שמורמים מעט, צללים עמוקים יותר, צבעים מודגשים יותר, ולבנים שיורדים לאפור רך."
    },
    {
     "n": 4,
     "roman": "IV",
     "mood": "Matte · cool shadows",
-    "desc": "The matte fade of III with cool, teal-leaning shadows and slightly warmer highlights.",
-    "mood_he": "",
-    "desc_he": "הדהייה המאט של III, עם צללים קרירים שנוטים לטורקיז ואזורים בהירים קצת חמים יותר."
+    "desc": "Cool shadows that lean toward teal, with slightly warmer highlights.",
+    "mood_he": "מאט · צללים קרירים",
+    "desc_he": "צללים קרירים שנוטים לטורקיז ואזורים בהירים קצת חמים יותר."
    },
    {
     "n": 5,
     "roman": "V",
     "mood": "Warm · vintage fade",
-    "desc": "The most faded curve in the set: compressed highlights and a warm, yellow cast, like an old print from a shoebox.",
-    "mood_he": "",
-    "desc_he": "העקומה הכי דהויה בסט: אזורים בהירים דחוסים וגוון צהבהב וחם, כמו הדפסה ישנה מקופסת נעליים."
+    "desc": "The closest to film: compressed highlights and a warm, yellowish cast.",
+    "mood_he": "חם · דהייה וינטג'",
+    "desc_he": "הכי קרוב לפילם: אזורים בהירים דחוסים וגוון צהבהב וחם."
    },
    {
     "n": 6,
     "roman": "VI",
     "mood": "Bright · soft",
     "desc": "Brightens the whole frame with soft, lifted shadows and gentle highlights. Airy and low in contrast.",
-    "mood_he": "",
+    "mood_he": "בהיר · רך",
     "desc_he": "מבהירה את כל הפריים עם צללים רכים ומורמים ואזורים בהירים עדינים. אוורירית ועם קונטרסט נמוך."
    },
    {
@@ -831,7 +811,7 @@ window.SITE = {
     "roman": "VII",
     "mood": "Bright · warm shadows",
     "desc": "The brightness of VI with warm shadows and a hint of magenta in the highlights.",
-    "mood_he": "",
+    "mood_he": "בהיר · צללים חמים",
     "desc_he": "הבהירות של VI, עם צללים חמים ונגיעה של מג'נטה באזורים הבהירים."
    },
    {
@@ -839,22 +819,22 @@ window.SITE = {
     "roman": "VIII",
     "mood": "Bright · subtle warmth",
     "desc": "A gentler take on VII: the same bright, soft base with just a little warmth.",
-    "mood_he": "",
+    "mood_he": "בהיר · חום עדין",
     "desc_he": "גרסה עדינה יותר של VII: אותו בסיס בהיר ורך, עם קצת חום."
    }
   ],
   "bundle": {
-   "mood": "All eight curves",
-   "desc": "All eight Film Curves in one download, plus every update I make to them.",
-   "mood_he": "",
-   "desc_he": ""
+   "mood": "Curves · the base for your edit",
+   "desc": "Eight curves that set the base: shadows, highlights and a gentle tint. The color and grain on top are yours to design. One download, plus every update I make to them.",
+   "mood_he": "קרבס · הבסיס לעיצוב",
+   "desc_he": "שמונה עקומות שנותנות את הבסיס: צללים, אזורים בהירים וגוון עדין. את הצבע והגרעין שמעל אתם מעצבים בעצמכם. הורדה אחת, כולל כל עדכון עתידי."
   },
   "pack": {
    "price": 45,
-   "mood": "25 Capture One styles",
-   "mood_he": "25 סטיילים ל-Capture One",
-   "desc": "A complete film look in one click: tone, color and grain together. 17 color looks, 4 for the night and 4 in black and white, with a PDF guide that tells you when to use each one.",
-   "desc_he": "לוק פילם שלם בלחיצה אחת: טונים, צבע וגרעין ביחד. 17 לוקים בצבע, 4 ללילה ו-4 בשחור-לבן, עם מדריך PDF שמסביר מתי להשתמש בכל אחד."
+   "mood": "Presets · the finished look",
+   "mood_he": "פריסטים · העיצוב הסופי",
+   "desc": "25 presets that give your photo its final design in one click: tone, color and grain together. 17 in color, 4 for the night and 4 in black and white, with a PDF guide that tells you when to use each one.",
+   "desc_he": "25 פריסטים שנותנים לתמונה את העיצוב הסופי בלחיצה אחת: טונים, צבע וגרעין ביחד. 17 בצבע, 4 ללילה ו-4 בשחור-לבן, עם מדריך PDF שמסביר מתי להשתמש בכל אחד."
   }
  },
  "categories": [
