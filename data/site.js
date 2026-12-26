@@ -1,6 +1,6 @@
 // Site content, edited from admin.html. Keep this exact shape: one line "window.SITE = {...};"
 window.SITE = {
- "updated": "2026-12-26T16:42:04.697Z",
+ "updated": "2026-12-26T16:44:41.377Z",
  "texts": {
   "Film-inspired curves for <strong>Capture One</strong>, built to bring the mood of a real roll of film to digital street photos.": {
    "he": "פריסטים בהשראת פילם ל-<strong>Capture One</strong>, שנבנו כדי להביא את האווירה של פילם אמיתי.",
@@ -49,6 +49,19 @@ window.SITE = {
   "cancelHours": 24
  },
  "cameras": [
+  {
+   "id": "cam-261226-8qws",
+   "name": "Canon s100",
+   "spec": "Canon PowerShot S100 12.1 MP",
+   "price": 900,
+   "condition": 9,
+   "type": "digital",
+   "imgs": [
+    "assets/cameras/canon-s100-261226-tqk4.jpg",
+    "assets/cameras/canon-s100-261226-mli1.jpg",
+    "assets/cameras/canon-s100-261226-abqw.jpg"
+   ]
+  },
   {
    "id": "cam-261214-lpy8",
    "name": "Fujifilm X-E2 · Black",
