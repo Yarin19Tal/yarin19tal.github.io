@@ -1,6 +1,6 @@
 // Site content, edited from admin.html. Keep this exact shape: one line "window.SITE = {...};"
 window.SITE = {
- "updated": "2026-12-26T16:50:54.808Z",
+ "updated": "2026-12-26T17:03:18.263Z",
  "texts": {
   "Film-inspired curves for <strong>Capture One</strong>, built to bring the mood of a real roll of film to digital street photos.": {
    "he": "פריסטים בהשראת פילם ל-<strong>Capture One</strong>, שנבנו כדי להביא את האווירה של פילם אמיתי.",
@@ -49,6 +49,19 @@ window.SITE = {
   "cancelHours": 24
  },
  "cameras": [
+  {
+   "id": "cam-261226-mf6h",
+   "name": "Fujifilm FinePix E510 ",
+   "spec": "Fujifilm FinePix E510 5.2MP CCD point-and-shoot digital camera",
+   "price": 500,
+   "condition": 9,
+   "type": "digital",
+   "imgs": [
+    "assets/cameras/cam-261226-mf6h-261226-xk2i.jpg",
+    "assets/cameras/cam-261226-mf6h-261226-rv2h.jpg",
+    "assets/cameras/cam-261226-mf6h-261226-khpi.jpg"
+   ]
+  },
   {
    "id": "cam-261226-oaip",
    "name": "Canon Digital IXUS 70",
