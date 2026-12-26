@@ -1,6 +1,6 @@
 // Site content, edited from admin.html. Keep this exact shape: one line "window.SITE = {...};"
 window.SITE = {
- "updated": "2026-12-26T16:44:41.377Z",
+ "updated": "2026-12-26T16:50:54.808Z",
  "texts": {
   "Film-inspired curves for <strong>Capture One</strong>, built to bring the mood of a real roll of film to digital street photos.": {
    "he": "פריסטים בהשראת פילם ל-<strong>Capture One</strong>, שנבנו כדי להביא את האווירה של פילם אמיתי.",
@@ -49,6 +49,19 @@ window.SITE = {
   "cancelHours": 24
  },
  "cameras": [
+  {
+   "id": "cam-261226-oaip",
+   "name": "Canon Digital IXUS 70",
+   "spec": "Canon Digital IXUS 70 7.1MP",
+   "price": 550,
+   "condition": 5,
+   "type": "digital",
+   "imgs": [
+    "assets/cameras/cam-261226-oaip-261226-mm42.jpg",
+    "assets/cameras/cam-261226-oaip-261226-9bon.jpg",
+    "assets/cameras/cam-261226-oaip-261226-p6gg.jpg"
+   ]
+  },
   {
    "id": "cam-261226-8qws",
    "name": "Canon s100",
