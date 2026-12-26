@@ -1,6 +1,6 @@
 // Site content, edited from admin.html. Keep this exact shape: one line "window.SITE = {...};"
 window.SITE = {
- "updated": "2026-12-24T08:53:49.035Z",
+ "updated": "2026-12-26T16:42:04.697Z",
  "texts": {
   "Film-inspired curves for <strong>Capture One</strong>, built to bring the mood of a real roll of film to digital street photos.": {
    "he": "פריסטים בהשראת פילם ל-<strong>Capture One</strong>, שנבנו כדי להביא את האווירה של פילם אמיתי.",
@@ -32,6 +32,15 @@ window.SITE = {
   },
   "What I carry on the street. Small, quiet cameras that don't get in the way.": {
    "he": "המצלמות שאיתי תמיד :"
+  },
+  "Curves give you the base.": {
+   "he": "Curves נותנים את הבסיס לעיצוב."
+  },
+  "See the curves ↓": {
+   "he": "Curves ↓"
+  },
+  "Presets give you the finished look.": {
+   "he": "פריסטים מנסים לדמות את העיצוב הסופי של התמונה."
   }
  },
  "shop": {
